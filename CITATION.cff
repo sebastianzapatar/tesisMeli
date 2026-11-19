@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Si usa este código, cítelo con los datos de abajo."
+title: "Dimensionamiento de baterías considerando la intermitencia fotovoltaica: código de la tesis"
+type: software
+authors:
+  - family-names: "Tuirán Ruiz"
+    given-names: "Melisa"
+    orcid: "https://orcid.org/0000-0002-8098-7399"
+    affiliation: "Universidad EIA, Escuela STEAM, Envigado, Colombia"
+version: "1.0.0"
+date-released: "2027-03-05"
+license: MIT   # propuesta: confirme la licencia antes de publicar
+keywords:
+  - battery energy storage
+  - photovoltaic intermittency
+  - burstiness
+  - memory coefficient
+  - LPSP
+  - ENSO
+  - Colombia
+# Cuando Zenodo asigne el DOI, agréguelo aquí:
+# doi: "10.5281/zenodo.XXXXXXX"

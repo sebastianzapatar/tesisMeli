@@ -1,0 +1,16 @@
+{
+  "title": "Dimensionamiento de baterías considerando la intermitencia fotovoltaica: código de la tesis",
+  "upload_type": "software",
+  "description": "Código, tests y figuras de la tesis doctoral y del artículo 2 sobre el dimensionamiento de baterías (BESS) para plantas fotovoltaicas en 51 sitios de Colombia, usando la burstiness (B) y el coeficiente de memoria (M) de los eventos de déficit diario. Incluye las curvas LPSP–capacidad, los modelos sustitutos, las reglas de operación, la economía, la sensibilidad y el efecto ENSO. Los datos de irradiancia no se incluyen; ver datos/DATOS.md.",
+  "creators": [
+    {
+      "name": "Tuirán Ruiz, Melisa",
+      "affiliation": "Universidad EIA, Escuela STEAM",
+      "orcid": "0000-0002-8098-7399"
+    }
+  ],
+  "license": "MIT",
+  "keywords": ["battery energy storage", "photovoltaic intermittency", "burstiness", "memory coefficient", "LPSP", "ENSO", "Colombia"],
+  "version": "1.0.0",
+  "language": "spa"
+}

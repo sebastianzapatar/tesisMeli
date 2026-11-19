@@ -21,7 +21,7 @@ Todos los comandos se corren desde la carpeta `codigo/`.
 cd codigo
 python3.12 -m venv .venv
 ./.venv/bin/python -m pip install -e ".[dev,rapido,notebook]"
-./.venv/bin/python -m pytest tests/ -q      # 88 tests
+./.venv/bin/python -m pytest tests/ -q      # 93 tests
 ```
 
 Python 3.11–3.12. `numba` es opcional: sin él todo funciona, pero la
@@ -29,24 +29,27 @@ simulación es ~100× más lenta.
 
 ## Cómo correr
 
-```bash
-./run_todo.sh                                   # el pipeline completo
-# o paso a paso:
-./.venv/bin/python pipeline/01_diagnostico.py
-./.venv/bin/python pipeline/02_intermitencia.py
-./.venv/bin/python pipeline/03_curvas.py
-./.venv/bin/python pipeline/04_optimo.py
-./.venv/bin/python pipeline/05_sustituto.py
-./.venv/bin/python pipeline/06_figuras.py
-./.venv/bin/python pipeline/07_informe.py
+Desde `codigo/`:
 
-# artículo 2 y capítulo 4 de la tesis:
-./.venv/bin/python pipeline/10_resultados_articulo2.py   # curvas, kappa, B, M de los 51 sitios
-./.venv/bin/python pipeline/11_analisis_articulo2.py     # modelos sustitutos y validación
-./.venv/bin/python pipeline/12_reglas_articulo2.py       # reglas de operación
-./.venv/bin/python pipeline/13_cifras_articulo2.py       # cifras del texto
-./.venv/bin/python pipeline/14_series_sinteticas.py      # verificación y series barajadas (~1 h)
-./.venv/bin/python pipeline/15_zonas_aplicacion.py       # 5 zonas de aplicación
+```bash
+./run_todo.sh            # tests, todos los pasos y todas las figuras (~1 h 15 min)
+./run_todo.sh rapido     # igual, sin el paso 14 de series barajadas (~15 min)
+```
+
+O paso a paso (con `PYTHONPATH=src`):
+
+```bash
+python pipeline/10_resultados_articulo2.py   # curvas, kappa, B y M de los 51 sitios; costos
+python pipeline/11_analisis_articulo2.py     # modelos sustitutos, validación, bootstrap, VIF
+python pipeline/12_reglas_articulo2.py       # reglas de operación y cota de previsión perfecta
+python pipeline/14_series_sinteticas.py      # verificación de B y M y series barajadas (~1 h)
+python pipeline/15_zonas_aplicacion.py       # cinco zonas no usadas para ajustar
+python pipeline/16_robustez_kt_p10.py        # eventos sobre kt y P10 diario (hito H2)
+python pipeline/17_economia_h3.py            # costos separados, potencia, vida, sensibilidad (hito H3)
+python pipeline/18_enso_h4.py                # ENSO, zonas fuera de rango, operación por escenario (hito H4)
+python pipeline/13_cifras_articulo2.py       # todas las cifras del texto
+python pipeline/19_cifras_hitos.py           # cifras de los hitos H2, H3 y H4
+python ../figuras/generar_todas.py           # todas las figuras de la tesis
 ```
 
 Todos los parámetros están en [`codigo/config.yaml`](codigo/config.yaml). **No hay
@@ -55,72 +58,67 @@ archivo y se vuelve a correr.
 
 ## Qué hace cada paso
 
-| Paso | Qué responde | Salidas |
+| Paso | Qué responde | Salidas en `resultados/articulo2/` |
 |---|---|---|
-| `01_diagnostico` | ¿Los datos están sanos? ¿El problema tiene solución? | `01_diagnostico_series.xlsx` |
-| `02_intermitencia` | *B* y *M* corregidas, y cuánto cambian frente al método anterior | `02_intermitencia.xlsx`, `02_comparacion_metodos.xlsx` |
-| `03_curvas` | Curvas capacidad–confiabilidad, costo marginal, variabilidad interanual | `03_curvas.xlsx`, `03_marginal.xlsx`, `03_interanual.xlsx` |
-| `04_optimo` | Tamaño óptimo **conjunto** de planta y batería | `04_optimos.xlsx`, `04_grilla.xlsx`, `04_pareto.xlsx` |
-| `05_sustituto` | ¿*B* y *M* predicen el almacenamiento necesario? | `05_kappa.xlsx`, `05_sustituto_coeficientes.xlsx` |
-| `06_figuras` | Figuras para la tesis | `resultados/figuras/*.{png,pdf}` |
-| `07_informe` | Informe técnico autocontenido | `resultados/Informe_intermitencia.pdf` |
-
-El cuaderno [`codigo/Modelo_intermitencia_explicado.ipynb`](codigo/Modelo_intermitencia_explicado.ipynb)
-permite recorrer, recalcular y mostrar el análisis de forma interactiva. Para
-abrirlo:
-
-```bash
-./.venv/bin/python -m jupyter lab Modelo_intermitencia_explicado.ipynb
-```
+| `10_resultados_articulo2` | Curvas capacidad–confiabilidad, κ, B y M diarias y horarias, capacidad para cada meta, costos a planta común y de mínimo costo, sensibilidad de B y M a la planta | `10_*` |
+| `11_analisis_articulo2` | ¿B y M aportan sobre la PSH? Modelos anidados, LOO, bloques, bootstrap, VIF, robustez a la ventana de ajuste | `11_*` |
+| `12_reglas_articulo2` | Despacho directo, reserva de SOC y ventana de la tarde; cota de programación lineal | `12_*` |
+| `13_cifras_articulo2` | Imprime y guarda cada cifra citada en el texto | `13_cifras.json` |
+| `14_series_sinteticas` | Verificación de los estimadores y series con los días barajados | `14_*` |
+| `15_zonas_aplicacion` | Modelo aplicado a cinco zonas nuevas | `15_*` |
+| `16_robustez_kt_p10` | B y M con eventos sobre kt; P10 diario como competidor | `16_robustez_kt_p10.xlsx` |
+| `17_economia_h3` | Costos separados, duración E/P, vida útil, degradación, valor del vertimiento, ley estirada, sensibilidad ±30 % | `17_economia_h3.xlsx` |
+| `18_enso_h4` | Intermitencia y LPSP por fase ENSO (Kruskal-Wallis, ε²), zonas frente al rango de entrenamiento, reglas y cota por fase y tercil de B | `18_enso_h4.xlsx` |
+| `19_cifras_hitos` | Cifras de los pasos 16 a 18 que cita el texto | `19_cifras_hitos.json` |
 
 ## Figuras de la tesis
 
-Las figuras de los capítulos 1 a 3 están en [`figuras/`](figuras/README.md):
-una carpeta por capítulo, con **cada figura junto al script que la hace**.
-Para regenerarlas, desde la raíz del repositorio:
+Las figuras están en [`figuras/`](figuras/README.md): una carpeta por capítulo,
+con **cada figura junto al script que la hace**. Las del capítulo 4 leen las
+tablas de `codigo/resultados/articulo2/` sin volver a simular. Los diagramas
+conceptuales se hacen aparte, en Canva. Para regenerarlas, desde la raíz:
 
 ```bash
 python figuras/generar_todas.py
 ```
 
-Las figuras de resultados (capítulo 4) también están en
-[`figuras/capitulo_4/`](figuras/README.md#capítulo-4-resultados): leen las
-tablas de `codigo/resultados/articulo2/` sin volver a simular.
-
 ## Resultados principales
 
-**El problema anterior no tenía solución.** Con la planta fija en 100 MW,
-las 51 series generan en promedio menos que la demanda de 20 MW (mediana
-17.5 MW). El balance energético anual es negativo, así que ninguna batería
-alcanza alta confiabilidad. Por eso el modelo anterior necesitaba un
-heurístico (`conf_max × 0.99`) para definir un óptimo.
+Batería operada entre 10 % y 90 % de su capacidad, planta común de 7,5 veces la
+demanda, almacenamiento en horas de demanda (valores nominales).
 
-**El óptimo económico está fuera del rango que se buscaba.** Resolviendo en
-2-D sobre (planta, batería):
+- **Dos regímenes.** Hasta unas 17 h de demanda la batería cubre la noche; después
+  la LPSP decae de forma exponencial con una constante κ propia de cada sitio
+  (mediana 14,2 h; de 4,4 a 336 h).
+- **El recurso explica la mayor parte.** La PSH explica el 79 % de ln κ fuera de muestra.
+- **La burstiness diaria aporta.** Con B el R² fuera de muestra sube a 0,888 y cumple
+  los cuatro criterios fijados de antemano; la memoria M aporta poco una vez se conoce B,
+  pero se conserva. El modelo adoptado tiene los tres parámetros:
 
-| | Anterior | Óptimo económico |
-|---|---|---|
-| Planta | 100 MW (fija) | **151 MW** (mediana) |
-| Batería | se buscaba en 5–30 % de la energía diaria | **53 %** (335 MWh) |
-| LPSP | ~23 % (techo alcanzable) | **2.8 %** |
+  ```
+  ln κ = 19,32 − 3,03·PSH + 4,08·B + 0,95·M       (κ en horas de demanda)
+  ```
 
-**Las métricas de intermitencia anteriores no eran utilizables.** El 49 % de
-los intervalos entre eventos del método antiguo eran τ = 0 (un artefacto de
-medir cruces sobre una suma acumulada monótona). *M* cambia de signo en 47
-de las 51 series, y la correlación entre el método antiguo y el corregido es
-**negativa** (r = −0.64): el ranking estaba invertido.
+  M se conserva porque el par (B, M) describe la secuencia completa de eventos (Goh y
+  Barabási, 2008), porque en otros climas la memoria puede pesar más y porque casi no
+  cuesta precisión (R² LOO 0,886 frente a 0,888; 0,29 frente a 0,28 en las zonas nuevas).
 
-**La intermitencia sí predice el almacenamiento, pero a planta común.**
-Ajustando `LPSP(E) ≈ L₀·exp(−E/κ)` (R² ≈ 0.92) y regresando κ:
+- **El orden de los días importa.** Con los mismos días al azar, la batería para 1 %
+  baja en los 51 sitios (mediana 14 %, hasta 92 %).
+- **Costos.** Cada punto de LPSP cuesta 126 kUSD/año (de 5 % a 2 %) y 502 kUSD/año
+  (de 2 % a 1 %) por MW firme con solo batería; agrandar la planta es más barato.
+- **Operación.** El despacho directo es óptimo para minimizar la energía no servida, en
+  todas las fases ENSO y terciles de B.
+- **Robustez.** Con eventos sobre kt, B sigue aportando (+0,063 en R² LOO); ±30 % en los
+  costos mueve la planta óptima 0,5D como máximo; 4 h está a menos de 1,3 % de la duración
+  óptima; la degradación al 80 % exige 25 % más batería.
+- **ENSO.** Los años La Niña tienen menos PSH y más días de déficit; la batería de 2 % se
+  pasa de la meta en el 57 % de esos sitio-años y el peor año es La Niña en 40 de 51 sitios.
 
-```
-ln κ = 11.80 + 0.384·B + 0.484·M − 1.253·PSH        R²_LOO = 0.71  (+47 % vs. baseline)
-```
+Los datos se describen en [`datos/DATOS.md`](datos/DATOS.md) (con hashes SHA-256). Para
+citar el código, ver [`CITATION.cff`](CITATION.cff).
 
-Con más burstiness hace falta más almacenamiento; con más recurso, menos.
-Comparadas en **su propia planta óptima** las series pierden esa señal
-(κ casi constante): sobredimensionar la planta es un sustituto de tener
-batería, así que hay que comparar a planta común para aislar el efecto.
+Detalle completo en el capítulo 4 de la tesis y en el artículo 2.
 
 ## Estructura
 
@@ -150,10 +148,9 @@ ellos. Los Excel están excluidos de Git: consulta [`datos/DATOS.md`](datos/DATO
 para saber cuáles son realmente necesarios y cómo compartirlos sin inflar el
 repositorio.
 
-## Advertencia sobre los costos
+## Fuentes de los costos
 
-Los valores económicos de `config.yaml` están marcados `# REVISAR`. Son
-placeholders de orden de magnitud razonable, **no fuentes citables**.
-Reemplázalos por los tuyos (NREL ATB 2024 para CAPEX/OPEX; la resolución
-CREG vigente para el costo incremental de racionamiento) antes de publicar
-cualquier cifra de LCOE u óptimo.
+Los costos de `config.yaml` tienen su fuente en el comentario de cada línea:
+NREL ATB 2024 (planta FV), Cole, Ramasamy y Turan (2025) (batería), Documento
+CREG 901 355 de 2026 (tasa de descuento) y Documento CREG 901 377 de 2026 con
+la TRM del 30 de junio de 2026 (valor de la energía no suministrada).

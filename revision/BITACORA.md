@@ -1,8 +1,50 @@
 # Bitácora del proyecto — Modelo de intermitencia PV + BESS
 
-> Documento de traspaso. Contiene el estado, las decisiones tomadas, los
-> hallazgos y los comandos exactos para retomar el trabajo desde otro
-> computador. **Actualizar al final de cada sesión.**
+> Documento de traspaso. **Actualizar al final de cada sesión.**
+
+## Estado al 18 de noviembre de 2026 (hitos H4 a H6)
+
+- **Pipeline:** pasos 10 a 19; `run_todo.sh` corre los 96 tests, los pasos y las figuras.
+- **Hito H4 (paso 18):** ENSO con el RONI de la NOAA (`datos/enso/roni_ersstv6.csv`; 26 años:
+  8 El Niño, 5 neutrales, 13 La Niña). La Niña: −0,04 h/día de PSH, +6,5 días de déficit, la
+  batería de 2 % se pasa de la meta en el 57 % de los sitio-años; peor año La Niña en 40 de 51
+  sitios. Efectos pequeños (ε² 0,03–0,12). Ninguna zona fuera del rango (palanca máxima 0,146 <
+  0,157 en el modelo adoptado). R1 óptima en todas las fases y terciles de B. Figura 4.10 (`fig_4_10_enso.py`).
+- **Hito H5:** tesis (137 p.) y artículo 2 (44 p.) actualizados con robustez, economía H3, ENSO y
+  la frase de alcance (energía, no potencia para rampas).
+- **Hito H6:** `datos/DATOS.md`, `CITATION.cff` y `.zenodo.json` agregados; 32 DOI nuevos en la
+  bibliografía (53 de 136 entradas). Pendientes de la autora: comentarios del director y la
+  coorientación, licencia, etiqueta v1.0.0 y DOI de Zenodo, envío del artículo 2, revisión contra
+  la guía de formato de la EIA, diagramas en Canva.
+
+## Estado al 17 de noviembre de 2026 (hito H3)
+
+- **Configuración final:** batería con estado de carga entre 10 % y 90 % (80 % utilizable),
+  E/P = 4 h, eficiencia ida y vuelta 0,85, planta común de 7,5D (150 MW), demanda plana de
+  20 MW, metas de LPSP de 5, 2 y 1 %. Costos con fuente en `codigo/config.yaml`.
+- **Pipeline vigente:** pasos 10 a 17 en `codigo/pipeline/`; `codigo/run_todo.sh` los corre en
+  orden junto con los tests (93) y las figuras. Los pasos 01–07 de la versión de agosto ya no
+  existen; las secciones de abajo los mencionan solo como historia.
+- **Hito H2 (métrica):** B diaria aporta sobre la PSH (R² LOO de 0,793 a 0,888; cumple los
+  criterios fijados de antemano); M aporta poco una vez se conoce B, pero se conserva: el modelo
+  adoptado es PSH + B + M (decisión de la autora, 18 nov 2026). Pruebas de robustez con
+  eventos sobre kt y con el P10 diario en el paso 16.
+- **Hito H3 (economía y dimensionamiento, paso 17):**
+  - T08: costos separados por MWh servido (planta, batería, VoLL·ENS).
+  - T09: duración E/P de 4 a 20 h (la de 8 h es ~1 % más barata; más de 8 h encarece), vida
+    útil = mín(15 años, ciclos) → manda la vida calendario (21–28 años por ciclos), degradación
+    lineal al 80 % (la LPSP media en la vida casi se duplica; dimensionar al fin de vida cuesta
+    +25 % de batería), valor del vertimiento a 0, 46 y 92 USD/MWh.
+  - T10: exponencial estirada preferida por AIC en los 51 sitios (β mediano 0,28); error
+    estándar relativo de κ de 1,7 a 4,4 %.
+  - T11: sensibilidad ±30 %: la tasa de descuento (±17–19 %) y el CAPEX FV (±14–16 %) mueven más
+    el costo que el CAPEX de la batería (±9–10 %) y el VoLL (±0,4–2,5 %).
+- **Pendientes:** DOI de 44 artículos citados en los capítulos 1–3 de la tesis; diagramas en
+  Canva; comentarios de la coorientación.
+
+---
+
+## Historia (versión de agosto de 2026)
 
 - **Última actualización:** 2026-08-31
 - **Estado:** Fases 0–7 implementadas, probadas y ejecutadas de punta a punta.

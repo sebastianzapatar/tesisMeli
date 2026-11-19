@@ -1,9 +1,9 @@
 """Figura 4.6 — Aplicación del modelo a cinco zonas que no se usaron para ajustarlo.
 
 (a) kappa simulado frente a kappa predicho por el modelo con solo PSH (círculos
-    vacíos) y con PSH + B (círculos llenos), con los coeficientes del paso 11
-    sin reajustar. La línea es la igualdad; las flechas muestran cuánto se
-    acerca cada zona al agregar B.
+    vacíos) y con el modelo adoptado PSH + B + M (círculos llenos), con los
+    coeficientes del paso 11 sin reajustar. La línea es la igualdad; las
+    flechas muestran cuánto se acerca cada zona al agregar las métricas.
 (b) Capacidad necesaria de cada zona para LPSP = 5, 2 y 1 %, simulada.
 
 Datos: codigo/resultados/articulo2/15_zonas.xlsx (paso 15 del pipeline). NO simula.
@@ -44,10 +44,10 @@ def main() -> None:
     lim = [3, 100]
     ax_a.plot(lim, lim, color=GRIS, lw=0.8)
     for _, r in z.iterrows():
-        ax_a.annotate("", xy=(r["kappa_pred_PSH+B_h"], r.kappa_h), xytext=(r.kappa_pred_PSH_h, r.kappa_h),
+        ax_a.annotate("", xy=(r["kappa_pred_PSH+B+M_h"], r.kappa_h), xytext=(r.kappa_pred_PSH_h, r.kappa_h),
                       arrowprops=dict(arrowstyle="->", color=GRIS, lw=0.7))
-        izq = min(r.kappa_pred_PSH_h, r["kappa_pred_PSH+B_h"])
-        der = max(r.kappa_pred_PSH_h, r["kappa_pred_PSH+B_h"])
+        izq = min(r.kappa_pred_PSH_h, r["kappa_pred_PSH+B+M_h"])
+        der = max(r.kappa_pred_PSH_h, r["kappa_pred_PSH+B+M_h"])
         if r.Zona in ("Suroccidente", "Oriente"):   # a la derecha, para no chocar
             ax_a.annotate(r.Zona, (der, r.kappa_h), xytext=(6, 0), textcoords="offset points",
                           fontsize=7, va="center", ha="left")
@@ -59,8 +59,8 @@ def main() -> None:
                           fontsize=7, va="center", ha="right")
     ax_a.scatter(z.kappa_pred_PSH_h, z.kappa_h, s=24, facecolor="white", edgecolor=GRIS, lw=1, zorder=3,
                  label=f"PSH (RMSE ln$\\kappa$ = {rmse(z.error_ln_PSH):.2f})")
-    ax_a.scatter(z["kappa_pred_PSH+B_h"], z.kappa_h, s=24, color=AZUL, edgecolor="k", lw=0.4, zorder=4,
-                 label=f"PSH + B (RMSE = {rmse(z['error_ln_PSH+B']):.2f})")
+    ax_a.scatter(z["kappa_pred_PSH+B+M_h"], z.kappa_h, s=24, color=AZUL, edgecolor="k", lw=0.4, zorder=4,
+                 label=f"PSH + B + M (RMSE = {rmse(z['error_ln_PSH+B+M']):.2f})")
     ax_a.set_xscale("log")
     ax_a.set_yscale("log")
     ax_a.set_xlim(lim)

@@ -261,7 +261,7 @@ y almacenamiento en horas de demanda.
 - **Figura:** `capitulo_4/Zonas_aplicacion.pdf` y `.png`
 - **Datos:** `15_zonas.xlsx`
 
-(a) κ simulado de cada zona frente al κ predicho con los coeficientes del paso 11, sin reajustar: círculo vacío con solo PSH y círculo lleno con PSH + B; la flecha muestra cuánto cambia la predicción al agregar B. El RMSE de ln κ baja de 0,46 a 0,28. (b) E* simulada de cada zona para 5, 2 y 1 %, zonas de mayor a menor PSH.
+(a) κ simulado de cada zona frente al κ predicho con los coeficientes del paso 11, sin reajustar: círculo vacío con solo PSH y círculo lleno con el modelo adoptado, PSH + B + M; la flecha muestra cuánto cambia la predicción al agregar las métricas. El RMSE de ln κ baja de 0,46 a 0,29. (b) E* simulada de cada zona para 5, 2 y 1 %, zonas de mayor a menor PSH.
 
 ### Figura 4.7. Costo de la confiabilidad
 
@@ -279,3 +279,19 @@ y almacenamiento en horas de demanda.
 
 (a) LPSP de R2 (reserva de 30 % del SOC) y de R3 (descarga solo de 18:00 a 22:00) dividida por la LPSP de R1, con la batería E* de R1 para cada meta; puntos = sitios, barra = mediana (R2: 3,37, 2,38, 1,98; R3: 7,3, 18,3, 36,6). (b) Penalidad de R2 al 5 % frente a B (Spearman ρ = 0,41): la reserva perjudica más donde B es mayor. (c) Energía no servida con R1 frente al programa lineal con previsión perfecta en 306 ventanas de 60 días: todos los puntos sobre la identidad (diferencia máxima ≈ 2·10⁻¹¹ MWh), así que R1 es óptima.
 
+
+### Figura 4.9. Economía y dimensionamiento (hito H3)
+
+- **Script:** `capitulo_4/fig_4_9_economia_h3.py`
+- **Figura:** `capitulo_4/fig_economia_h3.pdf` y `.png`
+- **Datos:** `17_economia_h3.xlsx` (paso 17)
+
+(a) Costo por MWh servido separado en planta FV, batería y VoLL·ENS, para la planta común (C) y el sistema de mínimo costo (L), mediana de los 51 sitios. (b) Costo anual relativo al de una batería de 4 h cuando la duración E/P pasa de 4 a 20 h, con la planta de mínimo costo fija; línea = mediana, banda = rango intercuartílico. (c) Costo neto por MWh servido cuando el vertimiento se vende a 0, 46 y 92 USD/MWh; las etiquetas son la potencia FV de mínimo costo. (d) Tornado: cambio del costo total de mínimo costo al variar ±30 % cada parámetro, meta de 2 %, mediana de los sitios.
+
+### Figura 4.10. Intermitencia, confiabilidad y ENSO (hito H4)
+
+- **Script:** `capitulo_4/fig_4_10_enso.py`
+- **Figura:** `capitulo_4/fig_enso.pdf` y `.png`
+- **Datos:** `18_enso_h4.xlsx`, hoja `T13_anual` (paso 18)
+
+(a) RONI medio de cada año ENSO (julio a junio), coloreado por fase, y anomalía mediana de la PSH de los 51 sitios en ese año (línea, multiplicada por cinco). (b) Anomalía anual de la PSH por fase: cajas con todos los sitio-años (anomalía = valor del año menos la media del sitio). (c) Lo mismo para B, calculada con el umbral de eventos de todo el registro. (d) LPSP anual de la batería que cumple 2 % en los 27 años, con despacho directo; la línea punteada es la meta. Cajas: rango intercuartílico; bigotes: 1,5 veces ese rango.
