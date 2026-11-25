@@ -1,7 +1,5 @@
 # Figuras de resultados del artículo 2
 
-Figuras 9 a 18 del artículo *Clustering of Solar Deficit Days Sets the Storage Needed for Reliable Photovoltaic Supply: Evidence from 51 Sites in Colombia*, en PDF (la versión que usa el manuscrito) y PNG.
-
 Se generan con los scripts de `figuras/capitulo_4/` a partir de las tablas del pipeline (`./run_todo.sh`). Las figuras 1 a 8 (marco regulatorio, diagrama del método y ejemplos sintéticos) no están aquí.
 
 | Figura | Archivo | Script | Contenido |
