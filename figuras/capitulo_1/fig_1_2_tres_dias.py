@@ -124,7 +124,7 @@ def main() -> None:
     holgura(axes, "x", ticks=[1, 6, 12, 18, 24])
     holgura(axes, "y")        # mismo rango para los 3 paneles
 
-    guardar(fig, "capitulo_1", "Tres_dias_horizontal")
+    guardar(fig, "capitulo_1", "Tres_dias_horizontal", png=False)
 
 
 if __name__ == "__main__":
