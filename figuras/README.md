@@ -4,16 +4,18 @@ Cada figura está en `capitulo_N/` junto al script que la hace. Las que dicen *C
 
 ## Capítulo 1. Introducción
 
-Solo se guardan los PDF (versiones finales usadas en la tesis).
+Solo se guardan los PDF (versiones finales usadas en la tesis), numerados de F1 a F4 en el orden del capítulo.
 
 | Fig. | Figura | Script | Datos |
 |---|---|---|---|
-| 1.1 | [Generation](capitulo_1/Generation.pdf) | [`fig_1_1_generacion_renovable.py`](capitulo_1/fig_1_1_generacion_renovable.py) | `capitulo_1/datos/Inversiones.xlsx` |
-| 1.2 | [Tres_dias_horizontal](capitulo_1/Tres_dias_horizontal.pdf) | [`fig_1_2_tres_dias.py`](capitulo_1/fig_1_2_tres_dias.py) | 51 series de GHI |
-| 1.3 | [Linea_tiempo_normativa](capitulo_1/Linea_tiempo_normativa.pdf) | Canva | ninguno |
-| 1.4 | [Estructura_tesis](capitulo_1/Estructura_tesis.pdf) | Canva | ninguno |
+| 1.1 | [F1.Generation](capitulo_1/F1.Generation.pdf) | [`fig_1_1_generacion_renovable.py`](capitulo_1/fig_1_1_generacion_renovable.py) | `capitulo_1/datos/Inversiones.xlsx` |
+| 1.2 | [F2.Tres_dias_horizontal](capitulo_1/F2.Tres_dias_horizontal.pdf) | [`fig_1_2_tres_dias.py`](capitulo_1/fig_1_2_tres_dias.py) | 51 series de GHI |
+| 1.3 | [F3.Linea_tiempo_normativa](capitulo_1/F3.Linea_tiempo_normativa.pdf) | Canva | ninguno |
+| 1.4 | [F4.Estructura_tesis](capitulo_1/F4.Estructura_tesis.pdf) | Canva | ninguno |
 
 ## Capítulo 2. Marco teórico y revisión
+
+> Por ahora el repositorio solo guarda las figuras del capítulo 1. Las de este capítulo se pueden regenerar con sus scripts (`python figuras/generar_todas.py`).
 
 | Fig. | Figura | Script | Datos |
 |---|---|---|---|
@@ -27,6 +29,8 @@ Solo se guardan los PDF (versiones finales usadas en la tesis).
 | 2.8 | [Marco_conceptual](capitulo_2/Marco_conceptual.pdf) | Canva | ninguno |
 
 ## Capítulo 3. Metodología
+
+> Por ahora el repositorio solo guarda las figuras del capítulo 1. Las de este capítulo se pueden regenerar con sus scripts (`python figuras/generar_todas.py`).
 
 | Fig. | Figura | Script | Datos |
 |---|---|---|---|
@@ -42,6 +46,8 @@ Solo se guardan los PDF (versiones finales usadas en la tesis).
 | 3.10 | [fig_reglas_operacion](capitulo_3/fig_reglas_operacion.pdf) | [`fig_3_10_reglas_operacion.py`](capitulo_3/fig_3_10_reglas_operacion.py) | sitios sintéticos |
 
 ## Capítulo 4. Resultados
+
+> Por ahora el repositorio solo guarda las figuras del capítulo 1. Las de este capítulo se pueden regenerar con sus scripts (`python figuras/generar_todas.py`).
 
 Todas leen las tablas de `codigo/resultados/articulo2/` (pasos 10 a 15 del pipeline) con `resultados.py`; no simulan.
 

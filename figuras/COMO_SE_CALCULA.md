@@ -21,7 +21,7 @@ SOC entre 10 % y 90 % (80 % de la capacidad nominal es utilizable), relación E/
 ### Figura 1.1. Participación de las renovables en la generación eléctrica
 
 - **Script:** `capitulo_1/fig_1_1_generacion_renovable.py`
-- **Figura:** `capitulo_1/Generation.pdf`
+- **Figura:** `capitulo_1/F1.Generation.pdf`
 - **Datos:** Inversiones.xlsx (IEA)
 
 Lee la hoja «Generacion» de `capitulo_1/datos/Inversiones.xlsx` (IEA, 2025): para cada año, el porcentaje de la generación eléctrica que aporta cada tecnología (solar FV, eólica, hidroeléctrica y otras). Toma los años desde 2014 y dibuja una línea por tecnología con el área sombreada. No hace cálculos: grafica los porcentajes como vienen.
@@ -29,7 +29,7 @@ Lee la hoja «Generacion» de `capitulo_1/datos/Inversiones.xlsx` (IEA, 2025): p
 ### Figura 1.2. Generación FV horaria en tres días
 
 - **Script:** `capitulo_1/fig_1_2_tres_dias.py`
-- **Figura:** `capitulo_1/Tres_dias_horizontal.pdf`
+- **Figura:** `capitulo_1/F2.Tres_dias_horizontal.pdf`
 - **Datos:** 51 series de GHI
 
 Lee la GHI horaria de Cuestesitas (51 series, ruta de `config.yaml`) y la convierte en potencia con el mismo modelo del pipeline, `pv.generacion_mw`: P = P_planta · PR · G / 1000. Dibuja la generación hora a hora de tres días (28-09-2024, 04-11-2003 y 30-11-2011) y escribe encima la energía del día, E_d = suma de las 24 horas.
@@ -37,7 +37,7 @@ Lee la GHI horaria de Cuestesitas (51 series, ruta de `config.yaml`) y la convie
 ### Figura 1.3. Línea de tiempo de la normativa
 
 - **Hecha en:** Canva (no tiene script)
-- **Figura:** `capitulo_1/Linea_tiempo_normativa.pdf`
+- **Figura:** `capitulo_1/F3.Linea_tiempo_normativa.pdf`
 - **Datos:** ninguno
 
 Esquema diseñado a mano en Canva y exportado como PDF. No se genera con
@@ -47,7 +47,7 @@ volver a exportar el PDF con el mismo nombre.
 ### Figura 1.4. Estructura de la tesis
 
 - **Hecha en:** Canva (no tiene script)
-- **Figura:** `capitulo_1/Estructura_tesis.pdf`
+- **Figura:** `capitulo_1/F4.Estructura_tesis.pdf`
 - **Datos:** ninguno
 
 Esquema de las cuatro etapas de la investigación: tres paneles a la izquierda (Stage 1 a 3: Literature review, Modelling y Case study) y la etapa 4 a la derecha (Publication of results), con los dos artículos (Systematic Review y Article). Las líneas muestran de qué etapas sale cada artículo. Diseñada en Canva y exportada como PDF; `generar_todas.py` no la toca.

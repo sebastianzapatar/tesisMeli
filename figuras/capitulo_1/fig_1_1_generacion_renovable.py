@@ -58,7 +58,7 @@ def main() -> None:
     ax.legend(ncol=4, loc="upper center",
               bbox_to_anchor=(0.5, -0.19), borderaxespad=0)
 
-    guardar(fig, "capitulo_1", "Generation", png=False)
+    guardar(fig, "capitulo_1", "F1.Generation", png=False)
 
 
 if __name__ == "__main__":
