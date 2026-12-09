@@ -1,0 +1,196 @@
+{
+ "_nota": "Proyectos y valores reales con los que el visor compara los resultados. Son los de la tabla de proyectos y la discusión del artículo 2 (fuentes consultadas entre octubre y noviembre de 2026). Para agregar o corregir uno, edita este archivo y vuelve a correr el paso 20. 'horas' es la energía de la batería dividida por la potencia de referencia que indica 'base'.",
+ "proyectos": [
+  {
+   "nombre": "Masdar–EWEC 24/7",
+   "pais": "Emiratos Árabes Unidos",
+   "configuracion": "5,2 GW FV + 19 GWh BESS",
+   "estado": "En construcción (2027)",
+   "proposito": "Entregar 1 GW constante las 24 horas",
+   "tipo": "firme",
+   "horas": 19,
+   "base": "por MW firme (19 GWh / 1 GW)",
+   "planta_demanda": 5.2,
+   "fuente": "Energy-Storage.news (2025)",
+   "url": "https://www.energy-storage.news/uae-masdar-world-largest-solar-plus-storage-19gwh-bess/"
+  },
+  {
+   "nombre": "Ta'u",
+   "pais": "Samoa Americana",
+   "configuracion": "1,4 MW FV + 6 MWh BESS",
+   "estado": "En operación (2016)",
+   "proposito": "Abastecer la isla, con baterías para tres días sin sol",
+   "tipo": "firme",
+   "horas": 72,
+   "base": "de su carga (tres días sin sol)",
+   "planta_demanda": null,
+   "fuente": "New Atlas (2016)",
+   "url": "https://newatlas.com/solarcity-tau-solar-microgrid/46575"
+  },
+  {
+   "nombre": "Red Sea",
+   "pais": "Arabia Saudita",
+   "configuracion": "358 MW FV + 1225 MWh BESS + 112,5 MW de respaldo térmico",
+   "estado": "En operación (2026)",
+   "proposito": "Microrred aislada de un destino turístico",
+   "tipo": "firme",
+   "horas": null,
+   "base": "",
+   "planta_demanda": null,
+   "fuente": "ESS News (2026)",
+   "url": "https://www.ess-news.com/2026/09/02/worlds-largest-solar-storage-microgrid-goes-online-in-saudi-arabia/"
+  },
+  {
+   "nombre": "Edwards & Sanborn",
+   "pais": "Estados Unidos",
+   "configuracion": "875 MWdc FV + 3287 MWh BESS",
+   "estado": "En operación (2024)",
+   "proposito": "Desplazar energía y dar resiliencia a varios compradores",
+   "tipo": "desplazamiento",
+   "horas": null,
+   "base": "",
+   "planta_demanda": null,
+   "fuente": "Energy-Storage.news (2024)",
+   "url": "https://www.energy-storage.news/edwards-sanborn-california-solar-storage-project-world-largest-bess-battery-system-fully-online"
+  },
+  {
+   "nombre": "Tongliao",
+   "pais": "China",
+   "configuracion": "500 MW / 2000 MWh",
+   "estado": "En operación (2025)",
+   "proposito": "Recorte de picos, frecuencia y menos vertimiento eólico y solar",
+   "tipo": "servicio",
+   "horas": 4,
+   "base": "duración E/P",
+   "planta_demanda": null,
+   "fuente": "ESS News (2025)",
+   "url": "https://www.ess-news.com/2025/12/08/chinas-largest-standalone-battery-storage-project-powers-up/"
+  },
+  {
+   "nombre": "Hornsdale Power Reserve",
+   "pais": "Australia",
+   "configuracion": "150 MW / 193,5 MWh",
+   "estado": "En operación (ampliación 2020)",
+   "proposito": "Control de frecuencia y respuesta a contingencias",
+   "tipo": "servicio",
+   "horas": 1.29,
+   "base": "duración E/P",
+   "planta_demanda": null,
+   "fuente": "ARENA (2020)",
+   "url": "https://arena.gov.au/blog/south-australian-battery-grows-bigger-and-better"
+  },
+  {
+   "nombre": "Termozipa",
+   "pais": "Colombia",
+   "configuracion": "7 MW / 3,9 MWh",
+   "estado": "En operación (2021)",
+   "proposito": "Aumentar la capacidad de respuesta de una térmica",
+   "tipo": "servicio",
+   "horas": 0.56,
+   "base": "duración E/P",
+   "planta_demanda": null,
+   "fuente": "El Espectador (2021)",
+   "url": "https://www.elespectador.com/economia/enel-inaugura-el-primer-sistema-de-almacenamiento-de-energia-con-baterias-del-pais-article/"
+  },
+  {
+   "nombre": "UPME STR 01-2021, Atlántico",
+   "pais": "Colombia",
+   "configuracion": "45 MW (unas 1 h)",
+   "estado": "Adjudicado en 2021; ejecución en riesgo",
+   "proposito": "Activo de red para evitar generación fuera de mérito",
+   "tipo": "servicio",
+   "horas": 1,
+   "base": "duración E/P (aprox.)",
+   "planta_demanda": null,
+   "fuente": "UPME (2021); Valora Analitik (2024)",
+   "url": "https://www1.upme.gov.co/SalaPrensa/ComunicadosPrensa/Comunicado_04_2021.pdf"
+  },
+  {
+   "nombre": "Celsia Solar Palmira 2",
+   "pais": "Colombia",
+   "configuracion": "FV + 2 MWh BESS",
+   "estado": "En operación (2024)",
+   "proposito": "Pasar excedente solar a la punta de la noche",
+   "tipo": "desplazamiento",
+   "horas": null,
+   "base": "",
+   "planta_demanda": null,
+   "fuente": "Review Energy (2024)",
+   "url": "https://www.review-energy.com/almacenamiento/celsia-conecta-el-primer-sistema-de-baterias-a-un-parque-solar-en-colombia"
+  },
+  {
+   "nombre": "Producto híbrido, subasta 2026",
+   "pais": "Colombia",
+   "configuracion": "270 MW FV + 100 MW BESS; 390 MWh-día a 315,87 COP/kWh",
+   "estado": "Adjudicado (entrega desde 2030)",
+   "proposito": "Energía diaria contratada a largo plazo (no potencia firme las 24 h)",
+   "tipo": "desplazamiento",
+   "horas": null,
+   "base": "",
+   "planta_demanda": 16.6,
+   "fuente": "Energía Estratégica (2026)",
+   "url": "https://www.energiaestrategica.com/es/notes/colombia-adjudica-995-mw-solares-y-100-mw-de-baterias-en-su-subasta-de-largo-plazo-dos-productos-quedaron-sin-asignar"
+  },
+  {
+   "nombre": "Bosques Solares de los Llanos 8",
+   "pais": "Colombia",
+   "configuracion": "170 MWac FV + hasta 120 MW / ~480 MWh",
+   "estado": "Planeado",
+   "proposito": "Generación híbrida solar con almacenamiento",
+   "tipo": "desplazamiento",
+   "horas": 4,
+   "base": "duración E/P",
+   "planta_demanda": null,
+   "fuente": "GAPP (2026)",
+   "url": "https://gapp-oil.com.ar/2026/10/05/energeticas-clave-de-colombia-revelan-mas-de-2-gw-en-cartera-y-redoblan-su-apuesta-por-bess/"
+  }
+ ],
+ "precios": [
+  {
+   "nombre": "Precio del producto híbrido, subasta 2026",
+   "usd_mwh": 92,
+   "detalle": "315,87 COP/kWh a 3443,59 COP/USD",
+   "fuente": "Energía Estratégica (2026)",
+   "url": "https://www.energiaestrategica.com/es/notes/colombia-adjudica-995-mw-solares-y-100-mw-de-baterias-en-su-subasta-de-largo-plazo-dos-productos-quedaron-sin-asignar"
+  },
+  {
+   "nombre": "Costo del racionamiento (VoLL), UPME junio 2026",
+   "usd_mwh": 546.3,
+   "detalle": "1881,33 COP/kWh",
+   "fuente": "CREG 901 377 de 2026",
+   "url": "https://gestornormativo.creg.gov.co/gestor/entorno/docs/pdf/doc_creg_0901_377_2026.pdf"
+  }
+ ],
+ "contexto": [
+  {
+   "valor": "21 340 MW",
+   "texto": "capacidad efectiva neta del SIN al 30 de junio de 2026; 8,97 % solar",
+   "fuente": "XM (2026)",
+   "url": "https://www.xm.com.co/noticias/9314-en-el-segundo-trimestre-del-2026-2-proyectos-de-transmision-y-31-de-generacion"
+  },
+  {
+   "valor": "≈ 5,2 GW",
+   "texto": "solares en operación o pruebas en octubre de 2026 (incluye generación distribuida y autogeneración); 9,9 GW más con concepto de conexión",
+   "fuente": "UPME, visor geográfico (2026)",
+   "url": "https://geo.upme.gov.co"
+  },
+  {
+   "valor": "1324 MWh",
+   "texto": "de almacenamiento que el MME estimó que aportarían los proyectos renovables a junio de 2027, ante un posible El Niño",
+   "fuente": "Diario La Libertad (2026)",
+   "url": "https://diariolalibertad.com/2026/10/21/colombia-busca-acelerar-la-instalacion-de-baterias-para-evitar-riesgos-electricos-ante-el-fenomeno-de-el-nino/"
+  },
+  {
+   "valor": "241 USD/kWh",
+   "texto": "costo de capital de la energía de una batería de 4 h (supuesto del estudio); potencia 372 USD/kW",
+   "fuente": "Cole et al., NREL (2025)",
+   "url": "https://doi.org/10.2172/2583471"
+  },
+  {
+   "valor": "1560 USD/kW",
+   "texto": "costo de capital de una planta FV a escala de red (supuesto del estudio)",
+   "fuente": "NREL ATB 2024",
+   "url": "https://atb.nrel.gov/electricity/2024/utility-scale_pv"
+  }
+ ]
+}

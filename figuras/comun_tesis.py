@@ -35,6 +35,8 @@ from estilo import guardar                        # noqa: E402,F401
 # Paleta (idéntica a sitios_ilustrativos.py)
 # ---------------------------------------------------------------------
 AZUL = "#2a78d6"
+AZUL_OSCURO = "#1b3f73"          # azul oscuro de las figuras del capítulo 2
+AZULES = ["#0d2847", "#1b3f73", "#2f5d9a", "#5b86c0"]   # tonos de azul, de oscuro a medio
 NARANJA = "#eb6834"
 VERDE = "#1baf7a"
 GRIS = "#6b6b6b"

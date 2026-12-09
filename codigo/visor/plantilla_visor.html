@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor de subestaciones</title>
+<!-- Plantilla del paso 20 (codigo/pipeline/20_visor_subestaciones.py).
+     El script reemplaza los marcadores de datos; no editar el HTML generado. -->
+<style>
+:root{
+  --bg:#F6F7F9; --card:#FFFFFF; --ink:#14213D; --muted:#5B6577; --line:#DDE2EA; --soft:#EEF1F5;
+  --accent:#1F5FAE; --hot:#F28C28; --nino:#D9534F; --nina:#2F7FD0; --neutral:#9AA3B2;
+  --ev:#F28C28; --noev:#C9D0DB; --land:#E8F0FA; --coast:#2F7FD0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}
+.sub{color:var(--muted);font-size:12.5px}
+.controles{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grupo{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.grupo button{border:0;border-right:1px solid var(--line);background:var(--card);padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.grupo button:last-child{border-right:0}
+.grupo button.on{background:var(--accent);color:#fff}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.btn.play{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600;min-width:118px}
+select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;background:var(--card);color:var(--ink)}
+label.l{font-size:12px;color:var(--muted);margin-right:4px}
+main{display:grid;grid-template-columns:minmax(340px,1.05fr) minmax(380px,1.25fr) minmax(250px,.8fr);gap:14px;padding:14px 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+#mapa svg{width:100%;height:auto;display:block}
+.punto{cursor:pointer;stroke:#fff;stroke-width:1.2}
+.punto.sel{stroke:var(--ink);stroke-width:2}
+.halo{fill:var(--hot);opacity:.25}
+.etq{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.etq2{font-size:11.5px;fill:var(--muted);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.leyenda{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.leyenda .barra{flex:1;min-width:40px;height:10px;border-radius:3px}
+.leyenda span{white-space:nowrap}
+.nota{font-size:11.5px;color:var(--muted);margin-top:6px}
+/* ficha */
+.cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cab .nom{font-size:24px;font-weight:700;line-height:1.1}
+.chip{display:inline-block;background:var(--soft);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.big div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.big .v{font-size:22px;font-weight:700}
+.big .k{font-size:11.5px;color:var(--muted)}
+.bat{background:#14213D;color:#fff;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.bat .e{font-size:34px;font-weight:700;color:#FFB466;line-height:1}
+.bat .t{font-size:12.5px;color:#C9D3E6}
+.bat .t b{color:#fff}
+.comp{margin-top:12px}
+.fila{display:grid;grid-template-columns:118px 1fr 78px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px}
+.pista{position:relative;height:8px;background:var(--soft);border-radius:4px}
+.pista .rel{position:absolute;top:0;bottom:0;left:0;background:var(--hot);border-radius:4px}
+.pista .med{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);opacity:.45}
+.fila .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:12px}
+.bloque h3{font-size:12px;margin:0 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bloque table{width:100%;border-collapse:collapse;font-size:12.5px}
+.bloque td{padding:2px 0;border-bottom:1px dashed var(--line)}
+.bloque td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+/* lista */
+#lista{max-height:640px;overflow:auto;padding-right:4px}
+.it{display:grid;grid-template-columns:22px 1fr 64px;gap:6px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.it:hover{background:var(--soft)}
+.it.on{background:#FFF1E3;outline:1px solid var(--hot)}
+.it .pos{color:var(--muted);font-size:11px;text-align:right}
+.it .b{height:5px;background:var(--soft);border-radius:3px;margin-top:3px}
+.it .b i{display:block;height:5px;border-radius:3px}
+.it .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+/* franja */
+#franja{margin:0 20px 20px}
+.anios{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;align-items:end;height:64px;margin:6px 0 2px}
+.anio{cursor:pointer;border-radius:3px 3px 0 0;position:relative;min-height:3px}
+.anio.on{outline:2px solid var(--ink);outline-offset:1px}
+.etqanios{display:grid;grid-template-columns:repeat(26,1fr);gap:3px;font-size:10px;color:var(--muted);text-align:center}
+.metaLinea{position:relative;height:0}
+#dias svg{width:100%;height:150px;display:block}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:4px}
+.lgd span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+/* mundo real */
+#mundo{margin:0 20px 20px}
+#mundo svg{width:100%;height:auto;display:block}
+.ctx{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.ctx div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.ctx b{display:block;font-size:18px;color:var(--ink)}
+.ctx a,.tabp a{color:var(--accent)}
+.tabp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.tabp th,.tabp td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tabp th{color:var(--muted);font-weight:600;font-size:11.5px}
+.tabp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;white-space:nowrap}
+.tag.firme{background:#FDE3C8;color:#8A4A10}.tag.servicio{background:#E3EAF4;color:#33507A}.tag.desplazamiento{background:#EAF2E3;color:#3D6B2A}
+.scroll{overflow-x:auto}
+.scroll svg{min-width:760px}
+.tabp{min-width:900px}
+@media (max-width:1100px){.ctx{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){#mundo{margin:0 12px 12px}.ctx{grid-template-columns:1fr}}
+/* explicación */
+#explica{margin:0 20px 20px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 28px}
+#explica h3{font-size:15px;margin:14px 0 6px;color:var(--ink)}
+#explica p,#explica li{font-size:13.5px;line-height:1.55;margin:4px 0}
+#explica ol,#explica ul{padding-left:20px;margin:4px 0}
+.eq{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;background:var(--soft);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.tab{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.tab th,.tab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.tab th:first-child,.tab td:first-child{text-align:left}
+.tab th{color:var(--muted);font-weight:600;font-size:12px}
+.ok{color:#1E8E5A;font-weight:700}
+.lectura{background:#FFF7EE;border:1px solid #F8D3AE;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.5}
+.lectura .f{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:6px}
+.lectura .f b{font-variant-numeric:tabular-nums}
+.taus{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);word-break:break-all}
+.calc label{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.calc input{width:100%}
+.calc .res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.calc .res div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.calc .res .v{font-size:20px;font-weight:700}
+.calc .res .k{font-size:11.5px;color:var(--muted)}
+a.btn{text-decoration:none;display:inline-block}
+@media (max-width:1100px){.cols3{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){.cols2,.cols3{grid-template-columns:1fr}#explica{margin:0 12px 12px}.calc .res{grid-template-columns:1fr}}
+@media (max-width:1100px){main{grid-template-columns:1fr 1fr}#col3{grid-column:1/-1}#lista{max-height:320px}}
+@media (max-width:720px){main{grid-template-columns:1fr;padding:12px}#franja{margin:0 12px 12px}.big{grid-template-columns:repeat(2,1fr)}.datos{grid-template-columns:1fr}header{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="titulo">Subestaciones</h1>
+    <div class="sub" id="subt"></div>
+  </div>
+  <div class="controles">
+    <span class="l">Meta de LPSP</span><div class="grupo" id="metas"></div>
+    <label class="l" for="orden">Orden</label>
+    <select id="orden">
+      <option value="psh">PSH (de mayor a menor)</option>
+      <option value="bat">Batería (de menor a mayor)</option>
+      <option value="B">B (de menor a mayor)</option>
+      <option value="norte">Norte a sur</option>
+      <option value="nombre">Nombre</option>
+    </select>
+    <button class="btn" id="ant" title="Anterior (←)">◀</button>
+    <button class="btn play" id="play" title="Recorrer (barra espaciadora)">▶ Recorrer</button>
+    <button class="btn" id="sig" title="Siguiente (→)">▶</button>
+    <a class="btn" href="#mundo">Proyectos reales</a>
+    <a class="btn" href="#explica">¿Cómo se calcula?</a>
+    <select id="vel" title="Tiempo por subestación">
+      <option value="2000">2 s</option><option value="3500" selected>3,5 s</option><option value="6000">6 s</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="mapa">
+    <h2>Batería para la meta, por subestación</h2>
+    <svg id="svg" role="img" aria-label="Mapa de Colombia con las subestaciones"></svg>
+    <div class="leyenda"><span id="lmin"></span><div class="barra" id="lbar"></div><span id="lmax"></span></div>
+    <div class="nota">Color: horas de demanda de batería (escala logarítmica). Ubicación aproximada al municipio; las coordenadas están en <code>datos/coordenadas_subestaciones.csv</code>.</div>
+  </section>
+
+  <section class="card" id="ficha"></section>
+
+  <section class="card" id="col3">
+    <h2 id="tlista">Las 51 subestaciones</h2>
+    <div id="lista"></div>
+  </section>
+</main>
+
+<section class="card" id="franja">
+  <h2 id="tfranja">Año a año</h2>
+  <div class="sub" id="sfranja"></div>
+  <div class="anios" id="anios"></div>
+  <div class="etqanios" id="etqanios"></div>
+  <div class="lgd">
+    <span style="--c:var(--nino)">El Niño</span><span style="--c:var(--neutral)">Neutral</span><span style="--c:var(--nina)">La Niña</span>
+    <span style="--c:transparent;border-top:2px dashed var(--ink)">&nbsp;meta de LPSP</span>
+  </div>
+  <div id="dias" style="margin-top:10px"></div>
+  <div class="lgd">
+    <span style="--c:var(--ev)">Día de evento de déficit</span><span style="--c:var(--noev)">Día sin evento</span>
+    <span style="--c:transparent">Altura de la barra: PSH del día (h/día)</span>
+  </div>
+</section>
+
+<section class="card" id="mundo"></section>
+
+<section class="card" id="explica"></section>
+
+<script>
+const D = /*__DATOS__*/null;
+const CONTORNO = /*__CONTORNO__*/null;
+</script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (x, d=2) => x==null||!isFinite(x) ? "—" : (Math.abs(x) < 0.5*Math.pow(10,-d) ? 0 : x).toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtE = x => x==null ? "—" : (x>=1000 ? Math.round(x).toLocaleString("es-CO") : fmt(x, x>=100?0:1));
+const pct = (x,d=1) => x==null ? "—" : fmt(100*x,d)+" %";
+const el = (tag, attrs={}, parent) => { const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; };
+const S = D.sitios;
+const N = S.length;
+let meta = D.metas.includes("2%") ? "2%" : D.metas[0];
+let orden = "psh", idx = 0, timer = null, anioSel = null;
+
+$("#titulo").textContent = D.titulo;
+$("#subt").textContent = `${N} subestaciones · demanda plana de ${D.demanda_mw} MW · planta FV común de ${fmt(D.planta_D,1)}D (${D.planta_mw} MW) · batería de 4 h, SOC 10–90 % · ${D.anios_enso.length+1} años de GHI horaria`;
+
+// ---------- días del registro (sin 29 de febrero) ----------
+const DIAS = (() => { const out=[]; if(!D.inicio||!S[0].franja) return out; const [y0]=D.inicio.split("-").map(Number); const n=atob(S[0].franja).length;
+  let d=new Date(Date.UTC(y0,0,1)); while(out.length<n){ out.push(new Date(d)); d.setUTCDate(d.getUTCDate()+1);} return out; })();
+const es29 = d => d.getUTCMonth()===1 && d.getUTCDate()===29;   // 29 de febrero: sin horas en los datos
+const cacheFranja = {};
+function franja(s){ if(!cacheFranja[s.nombre]){ const b=atob(s.franja); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); cacheFranja[s.nombre]=a; } return cacheFranja[s.nombre]; }
+
+// ---------- escala de color (log) ----------
+const RAMPA = ["#FDE3C8","#FBC58F","#F6A04D","#EE7A26","#D4521B","#A8321A","#741F1A"];
+function color(v, lo, hi){ if(v==null) return "#BBB"; const t=Math.max(0,Math.min(1,(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo)||1)));
+  const x=t*(RAMPA.length-1), i=Math.min(RAMPA.length-2,Math.floor(x)), f=x-i; const a=hex(RAMPA[i]), b=hex(RAMPA[i+1]);
+  return `rgb(${a.map((c,k)=>Math.round(c+(b[k]-c)*f)).join(",")})`; }
+function hex(h){ return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); }
+const valE = s => s.metas[meta] ? s.metas[meta].E_h : null;
+function rango(f){ const v=S.map(f).filter(x=>x!=null&&isFinite(x)); return [Math.min(...v), Math.max(...v)]; }
+function mediana(f){ const v=S.map(f).filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b); const m=v.length>>1; return v.length%2?v[m]:(v[m-1]+v[m])/2; }
+
+// ---------- mapa ----------
+const LAT0 = 4.5*Math.PI/180, W = 520;
+const lon2x = (lo) => lo*Math.cos(LAT0), lat2y = la => -la;
+let bx=[1e9,-1e9], by=[1e9,-1e9];
+CONTORNO.geometry.coordinates.forEach(p=>p[0].forEach(([lo,la])=>{ const x=lon2x(lo), y=lat2y(la); bx=[Math.min(bx[0],x),Math.max(bx[1],x)]; by=[Math.min(by[0],y),Math.max(by[1],y)]; }));
+const pad=0.4, k = W/(bx[1]-bx[0]+2*pad), H = Math.round((by[1]-by[0]+2*pad)*k);
+const P = (lo,la) => [ (lon2x(lo)-bx[0]+pad)*k, (lat2y(la)-by[0]+pad)*k ];
+const svg = $("#svg"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+const dpath = CONTORNO.geometry.coordinates.map(poly=>poly.map(r=>"M"+r.map(([lo,la])=>P(lo,la).map(v=>v.toFixed(1)).join(",")).join("L")+"Z").join("")).join("");
+el("path",{d:dpath,fill:"var(--land)",stroke:"var(--coast)","stroke-width":2,"stroke-linejoin":"round"},svg);
+const gPts = el("g",{},svg), gSel = el("g",{},svg);
+const puntos = S.map((s,i)=>{ if(!s.ubic) return null; const [x,y]=P(s.ubic.lon,s.ubic.lat);
+  const c=el("circle",{cx:x,cy:y,r:6,class:"punto"},gPts); const obj={c,x,y};
+  c.addEventListener("click",()=>{ parar(); ir(puntos.indexOf(obj)); });
+  const t=el("title",{},c); t.textContent=s.nombre; return obj; });
+
+// ---------- controles ----------
+D.metas.forEach(m=>{ const b=document.createElement("button"); b.textContent=m; b.onclick=()=>{ const nom=S[idx].nombre; meta=m; if(orden==="bat"){ ordenar(); idx=S.findIndex(x=>x.nombre===nom); } anioSel=null; todo(); }; $("#metas").appendChild(b); });
+$("#orden").onchange = e => { const nom=S[idx].nombre; orden=e.target.value; ordenar(); idx=S.findIndex(s=>s.nombre===nom); todo(); };
+$("#ant").onclick = () => { parar(); ir((idx-1+N)%N); };
+$("#sig").onclick = () => { parar(); ir((idx+1)%N); };
+$("#play").onclick = () => timer ? parar() : arrancar();
+$("#vel").onchange = () => { if(timer){ parar(); arrancar(); } };
+document.addEventListener("keydown", e => { if(e.target.tagName==="SELECT") return;
+  if(e.key==="ArrowRight"){ parar(); ir((idx+1)%N); } else if(e.key==="ArrowLeft"){ parar(); ir((idx-1+N)%N); }
+  else if(e.key===" "){ e.preventDefault(); timer?parar():arrancar(); } });
+function arrancar(){ $("#play").textContent="⏸ Pausar"; timer=setInterval(()=>ir((idx+1)%N), +$("#vel").value); }
+function parar(){ clearInterval(timer); timer=null; $("#play").textContent="▶ Recorrer"; }
+function ordenar(){
+  const f = { psh:(a,b)=>b.psh-a.psh, bat:(a,b)=>(valE(a)??1e9)-(valE(b)??1e9), B:(a,b)=>a.B-b.B,
+              norte:(a,b)=>(b.ubic?b.ubic.lat:-99)-(a.ubic?a.ubic.lat:-99), nombre:(a,b)=>a.nombre.localeCompare(b.nombre,"es") }[orden];
+  const pares = S.map((s,i)=>[s,puntos[i]]).sort((a,b)=>f(a[0],b[0]));
+  pares.forEach(([s,p],i)=>{ S[i]=s; puntos[i]=p; });
+}
+function ir(i){ idx=i; anioSel=null; todo(); }
+
+// ---------- dibujo ----------
+function todo(){
+  [...$("#metas").children].forEach(b=>b.classList.toggle("on", b.textContent===meta));
+  const [lo,hi] = rango(valE);
+  $("#lmin").textContent = fmtE(lo)+" h"; $("#lmax").textContent = fmtE(hi)+" h";
+  $("#lbar").style.background = `linear-gradient(90deg,${RAMPA.join(",")})`;
+  puntos.forEach((p,i)=>{ if(!p) return; p.c.setAttribute("fill", color(valE(S[i]),lo,hi)); p.c.classList.toggle("sel", i===idx); p.c.setAttribute("r", i===idx?9:6); });
+  mapaSel(); ficha(lo,hi); lista(lo,hi); franjaAnios(); explicaSitio(); mundo();
+}
+
+function mapaSel(){
+  gSel.innerHTML=""; const s=S[idx], p=puntos[idx];
+  if(!p) return;
+  el("circle",{cx:p.x,cy:p.y,r:20,class:"halo"},gSel);
+  const der = p.x < W*0.55, dx = der? 26 : -26, anchor = der? "start":"end";
+  el("line",{x1:p.x,y1:p.y,x2:p.x+dx*0.8,y2:p.y-14,stroke:"#14213D","stroke-width":1,opacity:.5},gSel);
+  const t=el("text",{x:p.x+dx,y:p.y-16,"text-anchor":anchor,class:"etq"},gSel); t.textContent=s.nombre;
+  const m=s.metas[meta]; const t2=el("text",{x:p.x+dx,y:p.y-1,"text-anchor":anchor,class:"etq2"},gSel);
+  t2.textContent=`${fmtE(m.E_h)} h de batería · PSH ${fmt(s.psh,2)} · B ${fmt(s.B,2)}`;
+  gPts.appendChild(p.c); // trae el punto al frente
+}
+
+function barraComp(nombre, v, f, txt, invert){
+  const [lo,hi]=rango(f), med=mediana(f); const pos=x=>Math.max(0,Math.min(100,100*(x-lo)/(hi-lo||1)));
+  return `<div class="fila"><span>${nombre}</span><div class="pista" title="mín ${fmt(lo,2)} · mediana ${fmt(med,2)} · máx ${fmt(hi,2)}"><span class="rel" style="width:${pos(v)}%"></span><span class="med" style="left:${pos(med)}%"></span></div><span class="num">${txt}</span></div>`;
+}
+function barraLog(nombre, v, f, txt){
+  const g=x=>Math.log(x); const [lo,hi]=rango(f), med=mediana(f); const pos=x=>Math.max(0,Math.min(100,100*(g(x)-g(lo))/(g(hi)-g(lo)||1)));
+  return `<div class="fila"><span>${nombre}</span><div class="pista" title="mín ${fmtE(lo)} · mediana ${fmtE(med)} · máx ${fmtE(hi)} (escala log)"><span class="rel" style="width:${pos(v)}%"></span><span class="med" style="left:${pos(med)}%"></span></div><span class="num">${txt}</span></div>`;
+}
+
+function ficha(lo,hi){
+  const s=S[idx], m=s.metas[meta]||{};
+  const rankBat = [...S].filter(x=>valE(x)!=null).sort((a,b)=>valE(a)-valE(b)).findIndex(x=>x===s)+1;
+  const u = s.ubic ? `${s.ubic.mun}, ${s.ubic.dep}${s.ubic.precision!=="municipio"?" · ubicación aproximada":""}` : "Sin coordenadas en el CSV";
+  const errF = s.error_ln_modelo!=null ? Math.exp(Math.abs(s.error_ln_modelo)) : null;
+  const sobre = s.error_ln_modelo>0 ? "sobrestima" : "subestima";
+  const fase = m.sobre_meta_fase||{}, lf=m.lpsp_fase||{};
+  const filaFase = f => `<tr><td>${f}: LPSP mediana / años sobre la meta</td><td>${pct(lf[f],2)} / ${fase[f]==null?"—":fmt(fase[f],0)+" %"}</td></tr>`;
+  $("#ficha").innerHTML = `
+  <div class="cab"><div><div class="nom">${s.nombre}</div><div class="sub">${u}</div></div>
+    <span class="chip">${idx+1} de ${N} en el recorrido · puesto ${rankBat} en batería</span></div>
+  <div class="big">
+    <div><div class="v">${fmt(s.psh,2)}</div><div class="k">PSH (h/día)</div></div>
+    <div><div class="v">${fmt(s.B,3)}</div><div class="k">Burstiness B</div></div>
+    <div><div class="v">${fmt(s.M,3)}</div><div class="k">Memoria M</div></div>
+    <div><div class="v">${fmtE(s.kappa_h)}</div><div class="k">κ simulada (h)</div></div>
+  </div>
+  ${lectura(s)}
+  <div class="bat">
+    <div class="e">${fmtE(m.E_h)} h</div>
+    <div class="t">de demanda de batería para <b>LPSP = ${meta}</b>, simulada hora a hora en 27 años (bisección)</div>
+    <div class="t"><b>${fmtE(m.E_mwh)} MWh</b></div>
+    <div class="t">para ${D.demanda_mw} MW firmes · potencia ${fmtE(m.E_mwh/4)} MW (4 h)</div>
+    <div class="t"><b>${fmtE(m.E_modelo_h)} h</b></div>
+    <div class="t">con el modelo adoptado sin simular: κ<sub>mod</sub> = ${fmtE(s.kappa_modelo_h)} h (${errF?`${sobre} κ por un factor ${fmt(errF,2)}`:"—"})</div>
+  </div>
+  <div class="comp">
+    ${barraComp("PSH (h/día)", s.psh, x=>x.psh, fmt(s.psh,2))}
+    ${barraComp("B", s.B, x=>x.B, fmt(s.B,3))}
+    ${barraComp("M", s.M, x=>x.M, fmt(s.M,3))}
+    ${barraLog("κ (h, log)", s.kappa_h, x=>x.kappa_h, fmtE(s.kappa_h))}
+    ${barraLog("E* "+meta+" (h, log)", m.E_h, valE, fmtE(m.E_h))}
+    <div class="nota">Barra: posición entre las ${N} subestaciones (de mínimo a máximo); raya: mediana.</div>
+  </div>
+  <div class="datos">
+    <div class="bloque"><h3>Intermitencia (eventos diarios)</h3><table>
+      <tr><td>Eventos de déficit en 27 años</td><td>${s.n_eventos.toLocaleString("es-CO")}</td></tr>
+      <tr><td>Tiempo medio entre eventos</td><td>${fmt(s.tau_medio,1)} días</td></tr>
+      <tr><td>Duración media de un evento</td><td>${fmt(s.duracion_media,1)} días</td></tr>
+      <tr><td>Racha máxima de días de déficit</td><td>${s.racha_max} días</td></tr>
+      <tr><td>B con eventos horarios (contraste)</td><td>${fmt(s.B_horaria,3)}</td></tr></table></div>
+    <div class="bloque"><h3>Curva capacidad–confiabilidad</h3><table>
+      <tr><td>κ simulada ± error estándar</td><td>${fmtE(s.kappa_h)} ± ${fmt(s.kappa_se_h,1)} h</td></tr>
+      <tr><td>L₀ y R² de la ley exponencial</td><td>${fmt(s.L0,3)} · ${fmt(s.r2_ley,2)}</td></tr>
+      <tr><td>E* con la ley (κ, L₀)</td><td>${fmtE(m.E_ley_h)} h</td></tr>
+      <tr><td>LPSP sin batería</td><td>${pct(s.lpsp_sin_bess)}</td></tr>
+      <tr><td>Energía vertida sin batería</td><td>${pct(s.vertida_sin_bess,0)}</td></tr></table></div>
+    <div class="bloque"><h3>Costo con la planta común</h3><table>
+      <tr><td>Costo nivelado (incluye ENS al VoLL)</td><td>${fmtE(m.lcoe)} USD/MWh</td></tr>
+      <tr><td>Costo anual de la batería</td><td>${fmt(m.costo_bess_musd,1)} MUSD</td></tr>
+      <tr><td>Último punto de LPSP, por MW firme</td><td>${m.costo_pp_kusd_mw==null?"—":fmtE(m.costo_pp_kusd_mw)+" kUSD/año"}</td></tr>
+      <tr><td>Costo marginal de la ENS evitada</td><td>${fmtE(m.costo_marginal)} USD/MWh</td></tr>
+      <tr><td>Ciclos al año · vertido</td><td>${fmtE(m.ciclos)} · ${pct(m.vertida,0)}</td></tr></table></div>
+    <div class="bloque"><h3>Sistema de mínimo costo</h3><table>
+      <tr><td>Planta FV</td><td>${m.min_planta_D==null?"—":fmt(m.min_planta_D,1)+"D"}</td></tr>
+      <tr><td>Batería</td><td>${fmtE(m.min_E_h)} h</td></tr>
+      <tr><td>Costo nivelado</td><td>${fmtE(m.min_lcoe)} USD/MWh</td></tr>
+      <tr><td>Energía vertida</td><td>${pct(m.min_vertida,0)}</td></tr></table></div>
+    <div class="bloque"><h3>Orden de los días</h3><table>
+      <tr><td>Batería con los días al azar</td><td>${fmtE(m.E_barajado_h)} h</td></tr>
+      <tr><td>Parte debida al orden</td><td>${m.orden_pct==null?"—":fmt(m.orden_pct,0)+" %"}</td></tr>
+      <tr><td>· orden estacional e interanual</td><td>${m.orden_mes_pct==null?"—":fmt(m.orden_mes_pct,0)+" %"}</td></tr>
+      <tr><td>· rachas dentro del mes</td><td>${m.orden_rachas_pct==null?"—":fmt(m.orden_rachas_pct,0)+" %"}</td></tr></table></div>
+    <div class="bloque"><h3>Años ENSO, con la batería de ${meta}</h3><table>
+      <tr><td>Años por encima de la meta</td><td>${m.pct_anios_sobre_meta==null?"—":fmt(m.pct_anios_sobre_meta,0)+" %"}</td></tr>
+      ${["El Niño","Neutral","La Niña"].map(filaFase).join("")}
+      <tr><td>Peor año</td><td>${m.peor_anio?`${m.peor_anio.anio} (${m.peor_anio.fase}) · ${pct(m.peor_anio.lpsp,2)}`:"—"}</td></tr></table></div>
+  </div>
+  <div class="nota">Modelo adoptado: ln κ = ${fmt(D.modelo.intercepto_h,2)} ${fmt(D.modelo.PSH,2)}·PSH + ${fmt(D.modelo.B,2)}·B + ${fmt(D.modelo.M,2)}·M (κ en horas de demanda; R² LOO ${fmt(D.modelo.r2_loo,3)}). E* del modelo = κ<sub>mod</sub>·ln(L₀/LPSP), con el L₀ del sitio.</div>`;
+}
+
+function lista(lo,hi){
+  $("#tlista").textContent = `Las ${N} subestaciones · batería para ${meta}`;
+  const g=Math.log, w=x=>x==null?0:Math.max(3,100*(g(x)-g(lo))/(g(hi)-g(lo)||1));
+  $("#lista").innerHTML = S.map((s,i)=>{ const v=valE(s); return `<div class="it${i===idx?" on":""}" data-i="${i}"><span class="pos">${i+1}</span>
+    <div><div>${s.nombre} <span class="sub">· PSH ${fmt(s.psh,2)} · B ${fmt(s.B,2)}</span></div><div class="b"><i style="width:${w(v)}%;background:${color(v,lo,hi)}"></i></div></div>
+    <span class="val">${fmtE(v)} h</span></div>`; }).join("");
+  [...$("#lista").children].forEach(d=>d.onclick=()=>{ parar(); ir(+d.dataset.i); });
+  const on=$("#lista .on"); if(on) on.scrollIntoView({block:"nearest"});
+}
+
+// ---------- franja ENSO y días ----------
+const colFase = f => f==="El Niño" ? "var(--nino)" : f==="La Niña" ? "var(--nina)" : "var(--neutral)";
+function franjaAnios(){
+  const s=S[idx], m=s.metas[meta]||{}, A=D.anios_enso, lp=m.anual||[];
+  const metaV=parseFloat(meta)/100;
+  if(anioSel==null){ anioSel = m.peor_anio ? A.findIndex(a=>a.anio===m.peor_anio.anio) : A.length-1; if(anioSel<0) anioSel=A.length-1; }
+  const mx=Math.max(metaV*2, ...lp.filter(x=>x!=null));
+  $("#tfranja").textContent = `${s.nombre}: LPSP de cada año ENSO con la batería de ${meta} (${fmtE(m.E_h)} h)`;
+  $("#sfranja").textContent = `Barras: LPSP del año (julio a junio). La línea punteada es la meta. Haz clic en un año para ver sus días. Por defecto se muestra el peor año del sitio.`;
+  const cont=$("#anios"); cont.innerHTML=""; cont.style.position="relative";
+  A.forEach((a,i)=>{ const v=lp[i]; const d=document.createElement("div"); d.className="anio"+(i===anioSel?" on":"");
+    d.style.height=(v==null?3:Math.max(3,60*v/mx))+"px"; d.style.background=colFase(a.fase);
+    d.title=`${a.anio} · ${a.fase} (RONI ${fmt(a.roni,2)}) · LPSP ${pct(v,2)}`; d.onclick=()=>{ parar(); anioSel=i; franjaAnios(); }; cont.appendChild(d); });
+  const ln=document.createElement("div"); ln.style.cssText=`position:absolute;left:0;right:0;bottom:${60*metaV/mx}px;border-top:2px dashed #14213D;pointer-events:none;opacity:.7`; cont.appendChild(ln);
+  $("#etqanios").innerHTML = A.map(a=>`<span>${a.anio.slice(2)}</span>`).join("");
+  dias(s, A[anioSel]);
+}
+function dias(s, a){
+  if(!s.franja){ $("#dias").innerHTML = `<div class="nota">La franja diaria no está disponible: el visor se generó sin las series horarias de GHI (datos/51 series/).</div>`; return; }
+  const y=+a.anio.slice(0,4); const t0=Date.UTC(y,6,1), t1=Date.UTC(y+1,6,1);
+  const arr=franja(s); const idxs=[]; DIAS.forEach((d,i)=>{ const t=d.getTime(); if(t>=t0&&t<t1&&!es29(d)) idxs.push(i); });
+  const Wd=1200, Hd=150, ml=34, mb=18, n=idxs.length, bw=(Wd-ml)/n, ymax=9;
+  let h=`<svg viewBox="0 0 ${Wd} ${Hd}" preserveAspectRatio="none">`;
+  for(const v of [0,3,6,9]){ const yy=(Hd-mb)-(Hd-mb-6)*v/ymax; h+=`<line x1="${ml}" x2="${Wd}" y1="${yy}" y2="${yy}" stroke="#E3E7EE"/><text x="${ml-6}" y="${yy+4}" font-size="11" text-anchor="end" fill="#5B6577">${v}</text>`; }
+  let nev=0, suma=0;
+  idxs.forEach((di,k)=>{ const b=arr[di], ev=b>=128, p=(b&127)/20; suma+=p; if(ev) nev++;
+    const hh=(Hd-mb-6)*Math.min(p,ymax)/ymax; h+=`<rect x="${(ml+k*bw).toFixed(2)}" y="${(Hd-mb-hh).toFixed(2)}" width="${Math.max(bw-0.4,0.6).toFixed(2)}" height="${hh.toFixed(2)}" fill="${ev?"#F28C28":"#C9D0DB"}"><title>${DIAS[di].toISOString().slice(0,10)} · PSH ${fmt(p,2)} h${ev?" · evento":""}</title></rect>`; });
+  const MES=["jul","ago","sep","oct","nov","dic","ene","feb","mar","abr","may","jun"];
+  let k0=0; MES.forEach((mm,j)=>{ const x=ml+k0*bw; h+=`<line x1="${x}" x2="${x}" y1="${Hd-mb}" y2="${Hd-mb+4}" stroke="#5B6577"/><text x="${x+3}" y="${Hd-4}" font-size="11" fill="#5B6577">${mm}</text>`;
+    const dm=[31,31,30,31,30,31,31,28,31,30,31,30][j]; k0+=dm; });
+  h+=`<text x="${ml}" y="11" font-size="11" fill="#5B6577">PSH diaria (h/día)</text></svg>`;
+  $("#dias").innerHTML = `<div class="sub" style="margin-bottom:4px"><b style="color:var(--ink)">${a.anio}</b> · ${a.fase} (RONI ${fmt(a.roni,2)}) · ${nev} días de evento · PSH media ${fmt(suma/n,2)} h/día</div>`+h;
+}
+
+// ---------- modelo, efectos y cálculo de B y M ----------
+const Mo = D.modelo;
+const kh = (p,b,m) => Math.exp(Mo.intercepto_h + Mo.PSH*p + Mo.B*b + Mo.M*m);
+const vals = k => S.map(s=>s[k]).filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b);
+function q(k,p){ const v=vals(k), h=(v.length-1)*p, i=Math.floor(h); return v[i]+(v[Math.min(i+1,v.length-1)]-v[i])*(h-i); }
+function sd(k){ const v=vals(k), m=v.reduce((a,b)=>a+b,0)/v.length; return Math.sqrt(v.reduce((a,x)=>a+(x-m)**2,0)/(v.length-1)); }
+function corr(a,b){ const n=a.length, ma=a.reduce((x,y)=>x+y,0)/n, mb=b.reduce((x,y)=>x+y,0)/n; let sab=0,sa=0,sb=0; for(let i=0;i<n;i++){ sab+=(a[i]-ma)*(b[i]-mb); sa+=(a[i]-ma)**2; sb+=(b[i]-mb)**2; } return sab/Math.sqrt(sa*sb); }
+const MED = { psh:q("psh",.5), B:q("B",.5), M:q("M",.5) };
+const KMED = kh(MED.psh, MED.B, MED.M);
+const LN5 = Math.log(5), LN25 = Math.log(2.5);
+const xFac = f => "×"+fmt(f, f<0.1?3:2);
+
+function lectura(s){
+  const fP=Math.exp(Mo.PSH*(s.psh-MED.psh)), fB=Math.exp(Mo.B*(s.B-MED.B)), fM=Math.exp(Mo.M*(s.M-MED.M));
+  const k=KMED*fP*fB*fM, e5=s.metas["5%"]?.E_h, e1=s.metas["1%"]?.E_h;
+  const pal = (f, mas, menos) => f>1.05 ? mas : f<0.95 ? menos : "casi no cambia κ";
+  return `<div class="lectura"><b>Lectura.</b> Frente a una subestación típica (PSH ${fmt(MED.psh,2)} h/día, B ${fmt(MED.B,2)}, M ${fmt(MED.M,2)}: κ<sub>mod</sub> = ${fmt(KMED,1)} h), el modelo adoptado reparte así la diferencia:
+    <div class="f"><span>Sol: PSH ${fmt(s.psh,2)} h/día · ${pal(fP,"menos sol, más batería","más sol, menos batería")}</span><b>${xFac(fP)}</b>
+    <span>Agrupamiento: B ${fmt(s.B,3)} · ${pal(fB,"días de déficit más agrupados, más batería","días de déficit más repartidos, menos batería")}</span><b>${xFac(fB)}</b>
+    <span>Memoria: M ${fmt(s.M,3)} · ${pal(fM,"rachas que se repiten, más batería","menos persistencia, menos batería")}</span><b>${xFac(fM)}</b>
+    <span>κ<sub>mod</sub> del modelo (κ simulada: ${fmtE(s.kappa_h)} h)</span><b>${fmtE(k)} h</b></div>
+    <div style="margin-top:6px">Para pasar de LPSP 5 % a 1 % necesita <b>${fmtE(e1!=null&&e5!=null?e1-e5:null)} h</b> más de batería (simulado); la ley exponencial con el modelo da κ<sub>mod</sub>·ln 5 = ${fmtE(k*LN5)} h. La ley es una aproximación: en los sitios de mucho sol la curva todavía está saliendo del régimen de la noche y la diferencia simulada es menor.</div></div>`;
+}
+
+const cacheBM = {};
+function calcBM(s){
+  if(!s.franja) return null;
+  if(cacheBM[s.nombre]) return cacheBM[s.nombre];
+  const a=franja(s), ini=[], dur=[];
+  let racha=0;
+  for(let i=0;i<a.length;i++){ const e=a[i]>=128; if(e&&(i===0||a[i-1]<128)) ini.push(i); if(e) racha++; else if(racha){ dur.push(racha); racha=0; } }
+  if(racha) dur.push(racha);
+  const t=[]; for(let i=1;i<ini.length;i++) t.push(ini[i]-ini[i-1]);
+  const mean=v=>v.reduce((x,y)=>x+y,0)/v.length, pstd=v=>{ const m=mean(v); return Math.sqrt(v.reduce((x,y)=>x+(y-m)**2,0)/v.length); };
+  const mu=mean(t), sg=pstd(t), r=sg/mu, n=t.length+1, sp=Math.sqrt(n+1), sm=Math.sqrt(n-1);
+  const x=t.slice(0,-1), y=t.slice(1), mx=mean(x), my=mean(y);
+  let c=0; for(let i=0;i<x.length;i++) c+=(x[i]-mx)*(y[i]-my);
+  const res={ dias:a.length, nev:ini.length, t, mu, sg, r, Bc:(r-1)/(r+1), Bn:(sp*r-sm)/((sp-2)*r+sm), M:(c/x.length)/(pstd(x)*pstd(y)), dur:mean(dur) };
+  return (cacheBM[s.nombre]=res);
+}
+
+function filaEfecto(nom, k, b, d){
+  const lo=q(k,.1), hi=q(k,.9), s1=sd(k);
+  const kk = v => k==="psh"?kh(v,MED.B,MED.M):k==="B"?kh(MED.psh,v,MED.M):kh(MED.psh,MED.B,v);
+  return `<tr><td>${nom}</td><td>${fmt(s1,d)}</td><td>${xFac(Math.exp(b*s1))}</td><td>${fmt(lo,d)} → ${fmt(hi,d)}</td><td>${fmt(kk(lo),1)} → ${fmt(kk(hi),1)}</td><td>${fmt(kk(lo)*LN5,1)} → ${fmt(kk(hi)*LN5,1)}</td></tr>`;
+}
+
+function explicaSitio(){
+  const s=S[idx], c=calcBM(s);
+  const lk=S.map(x=>Math.log(x.kappa_h)), bb=S.map(x=>x.B), pp=S.map(x=>x.psh);
+  const r2=D.modelos||{}, ord=k=>{ const v=S.map(x=>x.metas[k]?.orden_pct).filter(x=>x!=null).sort((a,b)=>a-b); return v.length? v[v.length>>1] : null; };
+  const kB10=kh(MED.psh,q("B",.1),MED.M), kB90=kh(MED.psh,q("B",.9),MED.M);
+  const vivo = !c ? `<p class="nota">El cálculo en vivo necesita la franja diaria (series horarias de GHI).</p>` : `
+    <table class="tab">
+      <tr><td>Días del registro</td><td>${c.dias.toLocaleString("es-CO")}</td></tr>
+      <tr><td>Déficit medio diario d̄ (umbral del día de evento)</td><td>${fmt(s.deficit_medio_mwh,1)} MWh/día</td></tr>
+      <tr><td>Eventos (rachas de días de evento)</td><td>${c.nev.toLocaleString("es-CO")}</td></tr>
+      <tr><td>Duración media de un evento</td><td>${fmt(c.dur,2)} días</td></tr>
+      <tr><td>Tiempos entre eventos τ (n − 1 = ${c.t.length})</td><td>μ = ${fmt(c.mu,3)} · σ = ${fmt(c.sg,3)} días</td></tr>
+      <tr><td>r = σ/μ</td><td>${fmt(c.r,4)}</td></tr>
+      <tr><td>B clásica = (r − 1)/(r + 1)</td><td>${fmt(c.Bc,4)}</td></tr>
+      <tr><td>B corregida (Kim y Jo), n = ${c.nev}</td><td><b>${fmt(c.Bn,4)}</b> ${Math.abs(c.Bn-s.B)<5e-4?'<span class="ok" title="Igual al valor del pipeline">✓</span>':`(pipeline ${fmt(s.B,4)})`}</td></tr>
+      <tr><td>M = correlación de τₖ y τₖ₊₁</td><td><b>${fmt(c.M,4)}</b> ${Math.abs(c.M-s.M)<5e-4?'<span class="ok" title="Igual al valor del pipeline">✓</span>':`(pipeline ${fmt(s.M,4)})`}</td></tr>
+    </table>
+    <p class="taus">Primeros τ (días): ${c.t.slice(0,40).join(", ")}…</p>
+    <p class="nota">✓ = el cálculo hecho aquí, con los días de evento de la franja, coincide con el valor del pipeline (paso 10).</p>`;
+
+  $("#vivo").innerHTML = `<h3>Cálculo paso a paso en ${s.nombre}</h3>${vivo}`;
+  $("#efectos").innerHTML = `
+    <h3>Efecto del PSH y de la intermitencia</h3>
+    <div class="eq">ln κ = ${fmt(Mo.intercepto_h,2)} ${fmt(Mo.PSH,2)}·PSH + ${fmt(Mo.B,2)}·B + ${fmt(Mo.M,2)}·M &nbsp; (κ en horas de demanda)</div>
+    <p>R² fuera de muestra (dejando un sitio fuera): solo PSH <b>${fmt(r2["PSH"],3)}</b> → PSH + B <b>${fmt(r2["PSH+B"],3)}</b> → PSH + B + M <b>${fmt(r2["PSH+B+M"],3)}</b> (modelo adoptado).</p>
+    <table class="tab">
+      <tr><th>Variable</th><th>1 desv. est.</th><th>κ por 1 desv.</th><th>Percentil 10 → 90</th><th>κ<sub>mod</sub> (h)</th><th>Batería 5 %→1 % (h)</th></tr>
+      ${filaEfecto("PSH (h/día)","psh",Mo.PSH,2)}${filaEfecto("B","B",Mo.B,3)}${filaEfecto("M","M",Mo.M,3)}
+    </table>
+    <p class="nota">Cada fila cambia una variable y deja las otras dos en su mediana (PSH ${fmt(MED.psh,2)}, B ${fmt(MED.B,2)}, M ${fmt(MED.M,2)}). La batería de 5 % a 1 % es κ<sub>mod</sub>·ln 5.</p>`;
+  $("#interp").innerHTML = `
+    <h3>Interpretación</h3>
+    <ul>
+      <li><b>El PSH fija el nivel.</b> Solo con el PSH se explica el ${fmt(100*(r2["PSH"]||0),0)} % de las diferencias de κ entre sitios. Con el PSH solo, una hora más de sol divide κ por ${fmt(Math.exp(-D.pendiente_solo_PSH),0)}; manteniendo B y M fijos, por ${fmt(Math.exp(-Mo.PSH),0)}. Más sol significa más energía para recargar entre días malos.</li>
+      <li><b>La intermitencia decide cuánto se estira la curva con el mismo sol.</b> Con el PSH mediano, pasar B del percentil 10 al 90 lleva κ de ${fmt(kB10,1)} a ${fmt(kB90,1)} h (${xFac(kB90/kB10)}), y la batería extra para pasar de 5 % a 1 % de ${fmt(kB10*LN5,0)} a ${fmt(kB90*LN5,0)} h de demanda: unos ${fmtE((kB90-kB10)*LN5*D.c_E_kusd_h_mw)} kUSD más al año por MW firme.</li>
+      <li><b>B solo se ve al controlar el sol.</b> Su correlación simple con ln κ es ${fmt(corr(bb,lk),2)} (signo contrario al esperado) porque los sitios más soleados también tienen días de déficit más agrupados (r = ${fmt(corr(bb,pp),2)} con el PSH). Al comparar sitios con el mismo PSH, más B da más κ.</li>
+      <li><b>La memoria aporta poco una vez se conoce B</b> (p = ${fmt(Mo.p_M,2)}), porque casi todo el agrupamiento ya está en la distribución de los τ. Se conserva en el modelo: completa el par (B, M), casi no cuesta precisión y puede pesar más en otros climas.</li>
+      <li><b>Dentro de cada sitio se confirma.</b> Con los mismos días en orden aleatorio, la batería para 5 % no cambia, pero la de 2 % y 1 % baja en todos los sitios (mediana ${fmt(ord("2%"),0)} % y ${fmt(ord("1%"),0)} %).</li>
+      <li><b>Qué significa para dimensionar.</b> Unas 18 h de batería las fija la noche y son casi iguales en todos los sitios (meta de 5 %). Lo que se suma para metas más estrictas es κ·ln 2,5 (de 5 % a 2 %) y κ·ln 5 (de 5 % a 1 %), y κ depende del sol y de la intermitencia. Dos sitios con el mismo PSH pueden necesitar el doble de batería para la misma meta estricta.</li>
+    </ul>`;
+}
+
+function calculadora(){
+  const R=(k)=>[vals(k)[0], vals(k).at(-1)];
+  const sl=(id,nom,k,st,d)=>{ const [lo,hi]=R(k); return `<label><span>${nom}</span><input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}" value="${MED[k]}"><b id="${id}v"></b></label>`; };
+  $("#calc").innerHTML = `<h3>Prueba el modelo</h3><p class="nota" style="margin-top:0">Mueve el sol y la intermitencia dentro del rango de las ${N} subestaciones.</p>
+    ${sl("cP","PSH (h/día)","psh",0.01,2)}${sl("cB","B","B",0.005,3)}${sl("cM","M","M",0.005,3)}
+    <div class="res"><div><div class="v" id="ck"></div><div class="k">κ<sub>mod</sub> (h de demanda)</div></div>
+    <div><div class="v" id="c2"></div><div class="k">batería extra de 5 % a 2 %</div></div>
+    <div><div class="v" id="c1"></div><div class="k">batería extra de 5 % a 1 %</div></div></div>
+    <p class="nota" id="cc"></p>
+    <button class="btn" id="cSitio" style="margin-top:6px">Usar los valores de la subestación seleccionada</button>`;
+  const upd=()=>{ const p=+$("#cP").value, b=+$("#cB").value, m=+$("#cM").value, k=kh(p,b,m);
+    $("#cPv").textContent=fmt(p,2); $("#cBv").textContent=fmt(b,3); $("#cMv").textContent=fmt(m,3);
+    $("#ck").textContent=fmtE(k)+" h"; $("#c2").textContent=fmtE(k*LN25)+" h"; $("#c1").textContent=fmtE(k*LN5)+" h";
+    $("#cc").textContent=`${xFac(k/KMED)} frente a la subestación típica. Costo de la batería extra de 5 % a 1 %: unos ${fmtE(k*LN5*D.c_E_kusd_h_mw)} kUSD al año por MW firme. Las ~18 h que fija la noche se suman aparte.`; };
+  ["cP","cB","cM"].forEach(i=>$("#"+i).oninput=upd);
+  $("#cSitio").onclick=()=>{ const s=S[idx]; $("#cP").value=s.psh; $("#cB").value=s.B; $("#cM").value=s.M; upd(); };
+  upd();
+}
+
+function explicaFija(){
+  const s0 = D.B_dias_al_azar;
+  $("#explica").innerHTML = `<h2>Cómo se calcula y cómo se interpreta</h2>
+  <div class="cols3">
+    <div>
+      <h3>1. Qué es la intermitencia aquí</h3>
+      <p>Es la forma en que se agrupan en el tiempo los días con poca generación solar. No es la variabilidad de minutos de las nubes: es lo que vacía una batería en varios días. Se mide sobre el balance horario de la planta común (${fmt(D.planta_D,1)}D = ${D.planta_mw} MW, PR 0,80) con una demanda plana D = ${D.demanda_mw} MW.</p>
+      <ol>
+        <li><b>Déficit del día</b> j: la energía que la planta no cubre.</li>
+      </ol>
+      <div class="eq">d<sub>j</sub> = Σ<sub>h</sub> max(D − P<sub>j,h</sub>, 0)</div>
+      <ol start="2">
+        <li><b>Día de evento</b>: d<sub>j</sub> &gt; d̄, el déficit medio diario del sitio.</li>
+        <li><b>Evento</b>: una racha de días de evento seguidos; empieza el primer día.</li>
+        <li><b>Tiempo entre eventos</b> τ<sub>k</sub>: días entre el inicio de un evento y el del siguiente (siempre ≥ 2).</li>
+      </ol>
+      <p>Se usa la escala diaria porque, hora a hora, todas las noches son déficit: la B horaria mide la noche y la cantidad de sol (r = ${fmt(corr(S.map(x=>x.B_horaria),S.map(x=>x.psh)),2)} con el PSH), no el clima.</p>
+    </div>
+    <div>
+      <h3>2. Burstiness B</h3>
+      <p>Compara la dispersión de los τ con su media (Goh y Barabási, 2008):</p>
+      <div class="eq">B = (σ<sub>τ</sub> − μ<sub>τ</sub>) / (σ<sub>τ</sub> + μ<sub>τ</sub>) = (r − 1)/(r + 1), &nbsp; r = σ<sub>τ</sub>/μ<sub>τ</sub></div>
+      <p>Con n eventos se usa la corrección de Kim y Jo (2016), para comparar sitios con distinto número de eventos:</p>
+      <div class="eq">B<sub>n</sub> = [√(n+1)·r − √(n−1)] / [(√(n+1) − 2)·r + √(n−1)]</div>
+      <ul><li><b>−1</b>: regular (los días malos llegan cada tantos días exactos).</li><li><b>0</b>: al azar (proceso de Poisson).</li><li><b>+1</b>: en ráfagas: muchos días malos juntos y largas calmas.</li></ul>
+      <p>Como los eventos son días enteros, unos días al azar no dan 0 sino ${s0!=null?fmt(s0,2):"≈ −0,32"}. Una B negativa no significa regularidad: todas las subestaciones quedan por encima de ese valor, así que en todas hay rachas.</p>
+    </div>
+    <div>
+      <h3>3. Memoria M</h3>
+      <p>B no depende del orden de los τ; M sí. Es la correlación entre un tiempo entre eventos y el siguiente, con medias y desviaciones separadas:</p>
+      <div class="eq">M = 1/(n<sub>τ</sub>−1) · Σ (τ<sub>k</sub> − μ<sub>1</sub>)(τ<sub>k+1</sub> − μ<sub>2</sub>) / (σ<sub>1</sub>σ<sub>2</sub>)</div>
+      <ul><li><b>M &gt; 0</b>: a una espera corta le sigue otra corta (las rachas persisten).</li><li><b>M &lt; 0</b>: esperas cortas y largas se alternan.</li></ul>
+      <h3>4. De la curva a κ</h3>
+      <p>Se simula la batería hora a hora en 27 años con muchos tamaños E y se obtiene la LPSP (energía no servida / energía demandada). En la cola, la curva es casi exponencial:</p>
+      <div class="eq">LPSP(E) ≈ L<sub>0</sub>·e<sup>−E/κ</sup> &nbsp;⇒&nbsp; E* = κ·ln(L<sub>0</sub>/LPSP*)</div>
+      <p><b>κ</b> es la batería que divide la LPSP por e (≈ 2,7): un sitio con κ grande paga caro cada punto de confiabilidad. El E* que muestra el visor sale de simular, no de la fórmula.</p>
+    </div>
+  </div>
+  <div class="cols2" style="margin-top:6px">
+    <div id="vivo"></div>
+    <div id="efectos"></div>
+    <div id="interp"></div>
+    <div class="calc" id="calc"></div>
+  </div>`;
+  calculadora();
+}
+
+// ---------- comparación con proyectos reales ----------
+function qm(f,p){ const v=S.map(f).filter(x=>x!=null&&isFinite(x)).sort((a,b)=>a-b); if(!v.length) return null; const h=(v.length-1)*p, i=Math.floor(h); return v[i]+(v[Math.min(i+1,v.length-1)]-v[i])*(h-i); }
+const COLT = { estudio:"#14213D", sitio:"#F28C28", firme:"#F6A04D", servicio:"#8FA6C4", desplazamiento:"#9CC08A", precio:"#8FA6C4", umbral:"#D9534F" };
+function barrasLog(filas, unidad, titulo){
+  const W=1100, fila=26, top=30, left=330, right=230, H=top+filas.length*fila+28;
+  const vs=filas.flatMap(f=>[f.v,f.hi].filter(x=>x!=null&&x>0));
+  const lo=Math.pow(10,Math.floor(Math.log10(Math.min(...vs)*0.8))), hi=Math.pow(10,Math.ceil(Math.log10(Math.max(...vs)*1.2)));
+  const X=v=>left+(W-left-right)*(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo));
+  let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${titulo}"><text x="0" y="16" font-size="13" font-weight="600" fill="#14213D">${titulo}</text>`;
+  for(let e=Math.log10(lo); e<=Math.log10(hi)+1e-9; e++){ for(const m of [1,2,5]){ const v=m*Math.pow(10,e); if(v<lo||v>hi) continue; const x=X(v);
+      h+=`<line x1="${x}" x2="${x}" y1="${top-4}" y2="${H-24}" stroke="${m===1?"#D5DBE4":"#EEF1F5"}"/>`; if(m!==5||e<2) h+=`<text x="${x}" y="${H-8}" font-size="11" text-anchor="middle" fill="#5B6577">${v.toLocaleString("es-CO")}</text>`; } }
+  filas.forEach((f,i)=>{ const y=top+i*fila;
+    if(f.sep){ h+=`<text x="0" y="${y+17}" font-size="11.5" font-weight="700" fill="#5B6577">${f.sep}</text>`; return; }
+    h+=`<text x="${left-10}" y="${y+17}" font-size="12.5" text-anchor="end" fill="#14213D"${f.bold?' font-weight="700"':""}>${f.nom}</text>`;
+    if(f.v==null){ h+=`<text x="${left+4}" y="${y+17}" font-size="11.5" fill="#5B6577">${f.txt||"sin dato comparable"}</text>`; return; }
+    const x0=X(lo), x1=X(f.v);
+    h+=`<rect x="${x0}" y="${y+6}" width="${Math.max(1,x1-x0)}" height="14" rx="3" fill="${f.c}"${f.c===COLT.estudio?' opacity=".85"':""}><title>${f.nom}: ${fmtE(f.v)} ${unidad}</title></rect>`;
+    if(f.lo!=null&&f.hi!=null) h+=`<line x1="${X(f.lo)}" x2="${X(f.hi)}" y1="${y+13}" y2="${y+13}" stroke="#14213D" stroke-width="2"/><line x1="${X(f.lo)}" x2="${X(f.lo)}" y1="${y+8}" y2="${y+18}" stroke="#14213D" stroke-width="2"/><line x1="${X(f.hi)}" x2="${X(f.hi)}" y1="${y+8}" y2="${y+18}" stroke="#14213D" stroke-width="2"/>`;
+    h+=`<text x="${Math.max(x1,f.hi!=null?X(f.hi):0)+6}" y="${y+17}" font-size="12" font-weight="600" fill="#14213D">${fmtE(f.v)}${f.txt?` <tspan font-weight="400" fill="#5B6577">${f.txt}</tspan>`:""}</text>`; });
+  return h+`</svg>`;
+}
+function mundo(){
+  const W0=D.mundo; if(!W0){ $("#mundo").innerHTML=""; return; }
+  const s=S[idx], m=s.metas[meta]||{}, P=W0.proyectos;
+  const Em=x=>x.metas[meta]?.E_h, Emin=x=>x.metas[meta]?.min_E_h, Pmin=x=>x.metas[meta]?.min_planta_D;
+  const med=f=>qm(f,.5), p25=f=>qm(f,.25), p75=f=>qm(f,.75);
+  const masdar=P.find(p=>/Masdar/.test(p.nombre)), tau=P.find(p=>/Ta'u/.test(p.nombre));
+  const filasH=[{sep:"Este estudio (horas de batería por MW firme, nominal)"},
+    {nom:`${s.nombre} · ${meta}`, v:Em(s), c:COLT.sitio, bold:true},
+    ...D.metas.map(k=>({nom:`51 subestaciones · ${k} (mediana y RIC)`, v:med(x=>x.metas[k]?.E_h), lo:p25(x=>x.metas[k]?.E_h), hi:p75(x=>x.metas[k]?.E_h), c:COLT.estudio})),
+    {nom:`Sistema de mínimo costo · ${meta}`, v:med(Emin), lo:p25(Emin), hi:p75(Emin), c:COLT.estudio},
+    {sep:"Proyectos reales"},
+    ...P.filter(p=>p.horas!=null).sort((a,b)=>b.horas-a.horas).map(p=>({nom:`${p.nombre} (${p.pais})`, v:p.horas, c:COLT[p.tipo]||COLT.servicio, txt:p.base}))];
+  const lc=x=>x.metas[meta]?.lcoe, lmin=x=>x.metas[meta]?.min_lcoe, cm=x=>x.metas[meta]?.costo_marginal;
+  const filasC=[{sep:"Este estudio (USD por MWh servido)"},
+    {nom:`${s.nombre} · planta común · ${meta}`, v:m.lcoe, c:COLT.sitio, bold:true},
+    {nom:`Mínimo costo · ${meta} (mediana y RIC)`, v:med(lmin), lo:p25(lmin), hi:p75(lmin), c:COLT.estudio},
+    {nom:`Planta común · ${meta} (mediana y RIC)`, v:med(lc), lo:p25(lc), hi:p75(lc), c:COLT.estudio},
+    {nom:`Costo de cada MWh evitado con batería · ${meta}`, v:med(cm), lo:p25(cm), hi:p75(cm), c:COLT.estudio, txt:"costo marginal"},
+    {sep:"Valores reales en Colombia"},
+    ...W0.precios.map(p=>({nom:p.nombre, v:p.usd_mwh, c:/VoLL|racionamiento/i.test(p.nombre)?COLT.umbral:COLT.precio, txt:p.detalle}))];
+  const tipoTxt={firme:"Suministro firme",servicio:"Servicio de red",desplazamiento:"Desplazar energía"};
+  const nSobreTau = S.filter(x=>Em(x)!=null&&Em(x)>(tau?.horas||72)).length;
+  const mwh1324 = 1324, mwFirmes = mwh1324/med(Em);
+  const ratioMas = masdar? Em(s)/masdar.horas : null;
+  $("#mundo").innerHTML = `<h2>Comparación con proyectos y valores reales</h2>
+  <p class="sub" style="margin-top:-2px">Para comparar, la batería se expresa en horas de la potencia que entrega cada proyecto. Solo los proyectos de suministro firme (naranja) prestan el mismo servicio que este estudio; en los de servicio de red, las horas son la duración de la batería (energía/potencia).</p>
+  <div class="scroll">${barrasLog(filasH,"h","Horas de batería (escala logarítmica)")}</div>
+  <div class="lgd"><span style="--c:${COLT.sitio}">Subestación seleccionada</span><span style="--c:${COLT.estudio}">Este estudio (mediana; raya: rango intercuartil)</span><span style="--c:${COLT.firme}">Suministro firme</span><span style="--c:${COLT.desplazamiento}">Desplazar energía</span><span style="--c:${COLT.servicio}">Servicio de red</span></div>
+  <div class="scroll" style="margin-top:14px">${barrasLog(filasC,"USD/MWh","Costo y precios reales, USD/MWh (escala logarítmica)")}</div>
+  <div class="cols2" style="margin-top:10px">
+    <div><h3 style="font-size:15px;margin:8px 0 6px">Qué dice la comparación de tamaños</h3><ul style="padding-left:20px;margin:0;font-size:13.5px;line-height:1.55">
+      <li><b>El proyecto más parecido es Masdar–EWEC</b> (1 GW constante con 19 GWh): 19 h por MW firme. El sistema de mínimo costo de este estudio necesita ${fmt(med(Emin),1)} h para ${meta} (mediana), el mismo orden. ${s.nombre} necesita ${fmtE(Em(s))} h${ratioMas?`, ${fmt(ratioMas,1)} veces Masdar`:""}.</li>
+      <li><b>Más sol, menos planta.</b> Masdar usa 5,2 veces la demanda en FV; aquí el mínimo costo usa ${fmt(med(Pmin),1)}D para ${meta}. Es lo esperado (H1): Abu Dabi tiene más recurso que las subestaciones colombianas.</li>
+      <li><b>Ta'u se diseñó para tres días sin sol</b> (≈ 72 h de su carga): cubre rachas de días nublados, no una noche, que es justo lo que mide B. Aquí ${nSobreTau} de las ${N} subestaciones necesitan más de 72 h para ${meta}.</li>
+      <li><b>Red Sea conserva 112,5 MW de respaldo térmico</b> junto a 1225 MWh de baterías: en los sitios de cola larga (κ grande), una meta estricta se cumple mejor combinando la batería con otra fuente.</li>
+      <li><b>Las baterías de Colombia son de otro tipo</b> (0,5 a 4 h): Termozipa, el activo de red de la UPME o Palmira 2 prestan servicios de red o desplazan energía a la noche. El suministro solar firme de 24 h, con 18 a 32 h de batería, aún no se ha construido en el país.</li>
+      <li><b>Orden de magnitud para Colombia.</b> Los ${mwh1324.toLocaleString("es-CO")} MWh que el MME estimó para junio de 2027 darían firmeza las 24 h a unos ${fmt(mwFirmes,0)} MW con la batería mediana para ${meta} (${fmt(med(Em),1)} h). Es un cálculo indicativo: esas baterías se instalan para otros servicios.</li>
+    </ul></div>
+    <div><h3 style="font-size:15px;margin:8px 0 6px">Qué dice la comparación de costos</h3>
+      <ul style="padding-left:20px;margin:0;font-size:13.5px;line-height:1.55">
+      <li><b>La firmeza 24 h cuesta unas ${fmt(med(lmin)/92,1)} veces el precio de la subasta.</b> El producto híbrido de 2026 se pagó a unos 92 USD/MWh; el sistema de mínimo costo de este estudio cuesta ${fmtE(med(lmin))} USD/MWh para ${meta}. No son comparables uno a uno: la subasta compromete un volumen diario de energía, no potencia constante con LPSP acotada. La diferencia es el precio de la firmeza.</li>
+      <li><b>Cada MWh evitado con batería cuesta más que el racionamiento.</b> El costo marginal (${fmtE(med(cm))} USD/MWh para ${meta}) supera el VoLL de 546 USD/MWh: las metas de 1–5 % son un requisito de firmeza, no se justifican por el racionamiento evitado.</li></ul></div>
+  </div>
+  <h3 style="font-size:15px;margin:14px 0 4px">Proyectos</h3>
+  <div class="scroll"><table class="tabp"><tr><th>Proyecto</th><th>País</th><th>Configuración</th><th>Estado</th><th>Para qué se diseñó</th><th>Tipo</th><th>Horas</th><th>Fuente</th></tr>
+    ${P.map(p=>`<tr><td><b>${p.nombre}</b></td><td>${p.pais}</td><td>${p.configuracion}</td><td>${p.estado}</td><td>${p.proposito}</td><td><span class="tag ${p.tipo}">${tipoTxt[p.tipo]||p.tipo}</span></td><td class="n">${p.horas==null?"—":fmtE(p.horas)+" h"}</td><td><a href="${p.url}" target="_blank" rel="noopener">${p.fuente}</a></td></tr>`).join("")}
+  </table></div>
+  <h3 style="font-size:15px;margin:14px 0 4px">Valores reales de referencia</h3>
+  <div class="ctx">${W0.contexto.map(c=>`<div><b>${c.valor}</b>${c.texto}. <a href="${c.url}" target="_blank" rel="noopener">${c.fuente}</a></div>`).join("")}</div>
+  <p class="nota">Fuentes consultadas entre octubre y noviembre de 2026 (las mismas del artículo 2). Se editan en <code>codigo/visor/proyectos_reales.json</code>.</p>`;
+}
+
+explicaFija();
+ordenar(); todo();
+})();
+</script>
+</body>
+</html>

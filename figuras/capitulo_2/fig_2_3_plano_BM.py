@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import estilo  # noqa: E402
-from comun_tesis import AZUL, GRIS, NARANJA, TINTA, VERDE, guardar  # noqa: E402
+from comun_tesis import AZUL_OSCURO as AZUL, GRIS, NARANJA, TINTA, VERDE, guardar  # noqa: E402
 from estilo import etiqueta_panel  # noqa: E402
 
 SEMILLA = 7
@@ -103,7 +103,8 @@ def main() -> None:
     ax_a.set_xlim(0, VENTANA)
     ax_a.set_ylim(-0.6, len(PROCESOS) - 0.4)
     ax_a.set_xlabel("Time", fontsize=9)
-    ax_a.grid(False)
+    ax_a.grid(True)
+    ax_a.set_axisbelow(True)
     ax_a.tick_params(axis="y", length=0, right=False)
     ax_a.tick_params(axis="x", labelsize=8, top=False)
     etiqueta_panel(ax_a, "(a)", debajo=0.48)
@@ -114,12 +115,13 @@ def main() -> None:
         ax_b.scatter(b, m, s=34, color=color, zorder=3, edgecolor="white", linewidth=0.6)
     ax_b.set_xlim(-1, 1)
     ax_b.set_ylim(-0.5, 1)
-    ax_b.set_xticks([-1, 0, 1])
+    ax_b.set_xticks([-1, -0.5, 0, 0.5, 1], ["−1", "", "0", "", "1"])
     ax_b.set_yticks([-0.5, 0, 0.5, 1])
     ax_b.set_xlabel("Burstiness $B$", fontsize=9)
     ax_b.set_ylabel("Memory $M$", fontsize=9, labelpad=2)
     ax_b.tick_params(labelsize=8)
-    ax_b.grid(False)
+    ax_b.grid(True)
+    ax_b.set_axisbelow(True)
     for x, y, txt in ((-0.97, 0.90, "periodic"), (0.08, 0.90, "clustered,\npersistent")):
         ax_b.text(x, y, txt, fontsize=7, color=TINTA, va="top")
     etiqueta_panel(ax_b, "(b)", debajo=0.48)

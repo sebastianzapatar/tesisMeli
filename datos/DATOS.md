@@ -38,6 +38,9 @@ Get-FileHash -Algorithm SHA256 "51 series\*.xlsx", "enso\*.csv"
 - **Coordenadas.** Los archivos no traen la latitud y la longitud de los
   sitios; por eso los bloques espaciales de la validación cruzada se forman
   por correlación de las anomalías diarias de GHI y no por distancia.
+  Para el mapa del visor (paso 20) se agregó `coordenadas_subestaciones.csv`,
+  con ubicaciones aproximadas al municipio de cada subestación; solo se usan
+  para dibujar y no entran en ningún cálculo.
 - **RONI.** NOAA Climate Prediction Center, índice RONI basado en ERSSTv6
   (https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php).
   La fase de cada año ENSO (El Niño, neutral, La Niña) y su intensidad se

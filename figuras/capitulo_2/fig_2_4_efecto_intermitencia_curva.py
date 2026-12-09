@@ -30,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import comun_tesis  # noqa: E402,F401  (agrega src/ al path)
+from comun_tesis import AZUL_OSCURO  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.ticker import FixedLocator, LogLocator, NullFormatter  # noqa: E402
@@ -42,7 +43,7 @@ from estilo import etiqueta_panel, formatear_eje, guardar  # noqa: E402
 # ----------------------------------------------------------------- PARÁMETROS
 SITIOS_FIG = [
     (Sitio("Scattered", delta=0.0), "Scattered", GRIS),
-    (Sitio("Clustered", delta=0.25, q=0.97), "Clustered", AZUL),
+    (Sitio("Clustered", delta=0.25, q=0.97), "Clustered", AZUL_OSCURO),
 ]
 ANIOS = 27
 SEMILLA = 42
@@ -83,17 +84,13 @@ def main() -> None:
         print(f"  {nombre}: PSH={psh(ghi):.2f}  B={ev['B']:.2f}  M={ev['M']:.2f}  "
               f"kappa={kappa_h:.1f} h  E*(1%)={datos[-1]['e_meta']:.1f} h")
 
-    alto = Y_BC + ALTO_BC + SEP_V + ALTO_A + ARRIBA
+    # Solo el panel (a): los días de déficit de un año en cada sitio, con kappa y E*(1 %).
+    alto_ej = 1.9
+    alto = 0.55 + alto_ej + 0.12
     fig = plt.figure(figsize=(estilo.ANCHO, alto))
     ancho_util = estilo.ANCHO - estilo.MARGEN_IZQ - estilo.MARGEN_DER
-    w = (ancho_util - SEP_H) / 2
-    ax_a = fig.add_axes([estilo.MARGEN_IZQ / estilo.ANCHO, (Y_BC + ALTO_BC + SEP_V) / alto,
-                         ancho_util / estilo.ANCHO, ALTO_A / alto])
-    ax_b = fig.add_axes([estilo.MARGEN_IZQ / estilo.ANCHO, Y_BC / alto, w / estilo.ANCHO, ALTO_BC / alto])
-    ax_c = fig.add_axes([(estilo.MARGEN_IZQ + w + SEP_H) / estilo.ANCHO, Y_BC / alto,
-                         w / estilo.ANCHO, ALTO_BC / alto])
-
-    # ---------------------------------------------------------- (a) días de déficit
+    ax_a = fig.add_axes([estilo.MARGEN_IZQ / estilo.ANCHO, 0.55 / alto,
+                         ancho_util / estilo.ANCHO, alto_ej / alto])
     d0 = 365 * ANIO_MOSTRADO
     for k, dd in enumerate(datos):
         y = 1 - k
@@ -104,7 +101,7 @@ def main() -> None:
                          facecolors=dd["color"], edgecolors="none")
         ax_a.broken_barh([(0, 365)], (y - 0.32, 0.64), facecolors="none",
                          edgecolors="#c9c9c9", linewidth=0.5)
-        ax_a.text(0, y + 0.36, rf"{dd['nombre']} deficit days ($B={dd['ev']['B']:.2f}$)",
+        ax_a.text(0, y + 0.36, rf"{dd['nombre']} deficit days ($B={dd['ev']['B']:.2f}$, PSH = {dd['psh']:.2f} h/day)",
                   va="bottom", ha="left", fontsize=8.5, color=dd["color"])
     ax_a.set_xlim(0, 365)
     ax_a.set_ylim(-0.4, 1.75)
@@ -112,56 +109,10 @@ def main() -> None:
     ax_a.set_xticks([0, 60, 120, 180, 240, 300, 365])
     ax_a.tick_params(axis="y", length=0)
     ax_a.tick_params(axis="x", direction="in", top=False)
-    for s in ("top", "right", "left"):
-        ax_a.spines[s].set_visible(False)
+    for s_ in ("top", "right", "left"):
+        ax_a.spines[s_].set_visible(False)
     ax_a.grid(False)
     ax_a.set_xlabel("Day of the year")
-    ax_a.text(365, 1.36, f"same PSH: {datos[0]['psh']:.2f} and {datos[1]['psh']:.2f} h/day",
-              fontsize=8, color="black", va="bottom", ha="right")
-
-    # ---------------------------------------------------------- (b) curvas LPSP(E)
-    for dd in datos:
-        ax_b.semilogy(cap_h, dd["lpsp"] * 100, "o", ms=2.6, color=dd["color"],
-                      markeredgewidth=0, label=rf"{dd['nombre']}, $\kappa={dd['kappa']:.0f}$ h")
-        e = np.linspace(0, cap_h.max(), 200)
-        ax_b.semilogy(e, dd["l0"] * np.exp(-e / dd["kappa"]) * 100, "--", lw=0.9,
-                      color=dd["color"])
-    ax_b.axhline(META * 100, color="black", lw=0.7, ls=":")
-    ax_b.text(cap_h.max() * 0.98, META * 100 * 0.8, "target 1 %", ha="right", va="top", fontsize=8)
-    e1, e2 = datos[0]["e_meta"], datos[1]["e_meta"]
-    for dd in datos:
-        ax_b.plot([dd["e_meta"]] * 2, [0.05, META * 100], color=dd["color"], lw=0.8)
-    ax_b.annotate("", xy=(e2, META * 100), xytext=(e1, META * 100),
-                  arrowprops=dict(arrowstyle="-|>", lw=1.3, color="black", mutation_scale=9))
-    ax_b.text(e2 + 5, 0.13, rf"$\times{e2 / e1:.1f}$" "\nstorage", ha="left", va="center", fontsize=8.5)
-    ax_b.set_xlim(0, cap_h.max())
-    ax_b.set_ylim(0.05, 60)
-    ax_b.yaxis.set_major_locator(FixedLocator([0.1, 1, 10]))
-    ax_b.set_yticklabels(["0.1", "1", "10"])
-    ax_b.yaxis.set_minor_locator(LogLocator(subs=np.arange(2, 10)))
-    ax_b.yaxis.set_minor_formatter(NullFormatter())
-    formatear_eje(ax_b, "BESS capacity E (h of demand)", "LPSP (%)", menores_y=ax_b.yaxis.get_minor_locator())
-    ax_b.legend(loc="upper right", fontsize=8, frameon=False, handlelength=1.2)
-
-    # ---------------------------------------------------------- (c) E* frente a la meta
-    for dd in datos:
-        e_star = np.array([e_para(dd["lpsp"], cap_h, m) for m in METAS])
-        ax_c.semilogx(METAS * 100, e_star, "o", ms=2.6, color=dd["color"], markeredgewidth=0)
-        ax_c.semilogx(METAS * 100, dd["kappa"] * np.log(dd["l0"] / METAS), "--", lw=0.9,
-                      color=dd["color"])
-    ax_c.invert_xaxis()
-    ax_c.set_ylim(0, None)
-    ax_c.xaxis.set_major_locator(FixedLocator([10, 5, 2, 1, 0.5]))
-    ax_c.set_xticklabels(["10", "5", "2", "1", "0.5"])
-    ax_c.xaxis.set_minor_formatter(NullFormatter())
-    formatear_eje(ax_c, r"Reliability target LPSP$^*$ (%)", r"Required storage $E^*$ (h)",
-                  menores_x=LogLocator(subs=np.arange(2, 10)))
-    ax_c.text(0.04, 0.93, r"$E^*=\kappa\,\ln(L_0/\mathrm{LPSP}^*)$" "\n" r"slope $=\kappa$",
-              transform=ax_c.transAxes, va="top", fontsize=8.5)
-
-    etiqueta_panel(ax_a, "(a)", debajo=0.48)
-    etiqueta_panel(ax_b, "(b)", debajo=0.48)
-    etiqueta_panel(ax_c, "(c)", debajo=0.48)
     guardar(fig, "capitulo_2", "Efecto_intermitencia_curva")
 
 
