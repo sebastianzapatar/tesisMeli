@@ -22,7 +22,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 import comun_tesis  # noqa: E402,F401  (agrega src/ al path)
-from comun_tesis import AZUL, NARANJA, SOLAR_LINEA, guardar  # noqa: E402
+from comun_tesis import AZUL_OSCURO as AZUL, NARANJA, SOLAR_LINEA, guardar  # noqa: E402
 from estilo import crear_figura, formatear_eje  # noqa: E402
 from intermitencia import Config  # noqa: E402
 
@@ -51,7 +51,7 @@ def main() -> None:
     print(f"  51 sitios: PSH media de {sitios.media.min():.2f} a {sitios.media.max():.2f} h/día")
     print(f"  5 zonas:   PSH media de {zonas.media.min():.2f} a {zonas.media.max():.2f} h/día")
 
-    fig, ax = crear_figura(margen_inf=0.62, alto_ejes=2.2)
+    fig, ax = crear_figura(margen_inf=0.42, alto_ejes=2.2)
     x = np.arange(len(sitios))
     ax.vlines(x, sitios.p_bajo, sitios.p_alto, color=AZUL, lw=1.6, alpha=0.35)
     ax.plot(x, sitios.media, "o", ms=3.2, color=AZUL, label="51 substations (sample)")
@@ -60,13 +60,15 @@ def main() -> None:
     ax.plot(xz, zonas.media, "D", ms=3.6, color=NARANJA, label="5 application zones")
     ax.axvline(len(sitios) + 0.5, color=SOLAR_LINEA, lw=0.8, ls=":")
     ax.set_xlim(-1.5, xz[-1] + 1.5)
-    ax.set_xticks([])
+    ax.set_xticks(np.arange(0, len(sitios) + 1, 10), [])
     ax.set_ylim(0, 8)
     formatear_eje(ax, "Sites ordered by mean PSH", "Daily PSH [h/day]", menores_x=1)
     ax.tick_params(axis="x", which="both", bottom=False, top=False)
+    ax.grid(True)
+    ax.set_axisbelow(True)
     ax.legend(loc="upper left", fontsize=8, handlelength=1.0, ncol=2)
-    ax.text(0.99, 0.05, f"dots: mean; bars: P{P_BAJO}–P{P_ALTO} of daily PSH",
-            transform=ax.transAxes, ha="right", fontsize=7.5)
+    ax.text(0.015, 0.05, f"dots: mean; bars: P{P_BAJO}–P{P_ALTO} of daily PSH",
+            transform=ax.transAxes, ha="left", fontsize=7.5)
     guardar(fig, "capitulo_3", "Muestra_PSH")
 
 

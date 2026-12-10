@@ -43,31 +43,39 @@ def main() -> None:
     cmap = plt.get_cmap("viridis")
     for s, g in curvas.groupby("Serie"):
         g = g[g.capacidad_mwh / DEMANDA_MW <= E_MAX]
-        ax_a.plot(g.capacidad_mwh / DEMANDA_MW, np.maximum(g.lpsp, 1e-5), color=cmap(norma(sitios.loc[s, "PSH"])),
+        ax_a.plot(g.capacidad_mwh / DEMANDA_MW, g.lpsp, color=cmap(norma(sitios.loc[s, "PSH"])),
                   lw=0.8, alpha=0.9)
     for meta, color, _ in METAS:
         ax_a.axhline(meta, color=color, lw=0.9, ls="--")
-    ax_a.set_yscale("log")
-    ax_a.set_ylim(1e-4, 1)
+    ax_a.set_ylim(0, 0.12)
     ax_a.set_xlim(0, E_MAX)
     ax_a.set_xticks([0, 50, 100, 150])
-    formatear_eje(ax_a, xlabel="BESS capacity $E/D$ (h)", ylabel="LPSP",
-                  menores_y=LogLocator(subs="auto"))
+    formatear_eje(ax_a, xlabel="BESS capacity $E/D$ (h)", ylabel="LPSP")
     sm = plt.cm.ScalarMappable(norm=norma, cmap=cmap)
     barra_color(fig, ax_a, sm, "PSH (h/day)")
     etiqueta_panel(ax_a, "(a)", debajo=0.55)
 
     k = sitios["kappa_mwh"] / DEMANDA_MW
+    Y_MAX = 200.0          # eje y lineal; los pocos sitios por encima se marcan en el borde
+    fuera = 0
     for meta, color, etiqueta in METAS:
         c = costos[costos.meta_lpsp == meta].set_index("Serie")
-        ax_b.scatter(k.loc[c.index], c.e_star_sim_mwh / DEMANDA_MW, s=12, color=color, edgecolor="k", lw=0.3,
+        e = c.e_star_sim_mwh / DEMANDA_MW
+        dentro = e <= Y_MAX
+        fuera += int((~dentro).sum())
+        ax_b.scatter(k.loc[c.index][dentro], e[dentro], s=12, color=color, edgecolor="k", lw=0.3,
                      label=f"LPSP$^*$ = {etiqueta}", zorder=3)
+        ax_b.scatter(k.loc[c.index][~dentro], np.full((~dentro).sum(), Y_MAX * 0.985), s=18, marker="^",
+                     color=color, edgecolor="k", lw=0.3, zorder=3, clip_on=False)
+    print(f"  puntos por encima de {Y_MAX:.0f} h: {fuera}")
+    ax_b.text(0.03, 0.62, f"▲ {fuera} points above {Y_MAX:.0f} h", transform=ax_b.transAxes,
+              fontsize=7.5, color=GRIS)
     ax_b.set_xscale("log")
-    ax_b.set_yscale("log")
+    ax_b.set_ylim(0, Y_MAX)
     ax_b.xaxis.set_major_formatter(ScalarFormatter())
     ax_b.xaxis.set_minor_formatter(NullFormatter())
     formatear_eje(ax_b, xlabel=r"$\kappa/D$ (h)", ylabel="Required $E^*/D$ (h)",
-                  menores_x=LogLocator(subs="auto"), menores_y=LogLocator(subs="auto"))
+                  menores_x=LogLocator(subs="auto"))
     ax_b.legend(loc="upper left", fontsize=7.5, handletextpad=0.3)
     etiqueta_panel(ax_b, "(b)", debajo=0.55)
     guardar(fig, "capitulo_4", "fig_curvas_reales")
