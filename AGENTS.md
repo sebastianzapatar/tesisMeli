@@ -160,7 +160,7 @@ Estados revisados el 15 de diciembre de 2026. Las tareas se hicieron en los paso
   r = +0.91.
 - [~] **D3 (C11):** completa `DATOS.md` con la fuente de la GHI, el periodo,
   la zona horaria y la licencia. Pide estos datos al usuario: **no los deduzcas**.
-- [ ] **D4 (C15):** elimina los duplicados `51 series/*.py` y
+- [x] **D4 (C15):** elimina los duplicados `51 series/*.py` y
   `PSH/calculo_psh.py`, que son idénticos a `legacy/`. Confírmalo con
   `diff -rq` y pide confirmación antes de borrar.
 - [ ] **D5:** CI mínimo en `.github/workflows/tests.yml` (pytest en 3.12,
