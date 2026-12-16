@@ -79,3 +79,21 @@ def test_duracion_larga_limita_la_carga_y_exige_mas_energia():
     e4 = capacidad_para_lpsp(bal, 0.05, BESS, 20.0)
     e20 = capacidad_para_lpsp(bal, 0.05, replace(BESS, duracion_h=20.0), 20.0)
     assert e20 >= e4 - 1e-6
+
+
+def test_supuestos_h3_en_config():
+    """Los supuestos del paso 17 viven en config.yaml (sección economia_h3).
+
+    Comprueba que están, que son coherentes y que la duración de referencia
+    de la batería está entre las probadas (el paso 17 la usa como base del
+    costo relativo).
+    """
+    from intermitencia.config import Config
+
+    cfg = Config.cargar()
+    h3 = cfg.crudo["economia_h3"]
+    assert cfg.bess.duracion_h in [float(d) for d in h3["duraciones_h"]]
+    fin = float(h3["capacidad_fin_vida_frac"])
+    assert 0.0 < fin < 1.0
+    assert 0.0 in [float(x) for x in h3["precios_vertimiento_usd_mwh"]]   # caso base sin venta
+    assert 0.0 < float(h3["variacion_sensibilidad"]) < 1.0

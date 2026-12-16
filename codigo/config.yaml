@@ -266,3 +266,20 @@ reglas_articulo2:
   lp_ventanas_por_sitio: 6
   lp_dias_por_ventana: 60
   lp_meta_lpsp: 0.02
+
+# ---------------------------------------------------------------------
+# ECONOMÍA Y DIMENSIONAMIENTO DEL HITO H3 (paso 17, tareas T09 y T11)
+# ---------------------------------------------------------------------
+# Antes estaban fijos en pipeline/17_economia_h3.py; los valores son los
+# mismos, así que los resultados del paso 17 no cambian.
+economia_h3:
+  # T09a: duraciones E/P probadas con la planta de mínimo costo fija.
+  duraciones_h: [4.0, 8.0, 12.0, 16.0, 20.0]
+  # T09c: capacidad al final de la vida calendario (degradación lineal).
+  # Supuesto: 80 % es el criterio usual de fin de vida del ion-litio.
+  capacidad_fin_vida_frac: 0.80
+  # T09d: precios de venta del vertimiento [USD/MWh];
+  # 92 ≈ precio del producto híbrido de la subasta de 2026.
+  precios_vertimiento_usd_mwh: [0.0, 46.0, 92.0]
+  # T11: variación relativa de cada parámetro (±).
+  variacion_sensibilidad: 0.30

@@ -42,10 +42,6 @@ from intermitencia.dimensionamiento import capacidad_para_lpsp
 from intermitencia.economia import HORAS_ANIO, costear
 from intermitencia.pv import GHI_STC
 
-DURACIONES_H = [4.0, 8.0, 12.0, 16.0, 20.0]
-FADE_FIN_VIDA = 0.80                 # supuesto: capacidad al final de la vida calendario
-PRECIOS_VERTIMIENTO = [0.0, 46.0, 92.0]   # USD/MWh; 92 ≈ precio del producto híbrido 2026
-VARIACION = 0.30
 
 
 def gen_anual_mwh(p_mw: float, psh: float, pr: float) -> float:
@@ -72,6 +68,15 @@ def main() -> None:
     frontera = frontera[frontera.alcanzable].copy()
     p_ref = float(cfg.sustituto["planta_referencia_mw"])
     dur = cfg.bess.duracion_h
+    # Supuestos de T09 y T11 (config.yaml, sección economia_h3).
+    h3 = cfg.crudo["economia_h3"]
+    duraciones_h = [float(d) for d in h3["duraciones_h"]]
+    fade_fin_vida = float(h3["capacidad_fin_vida_frac"])
+    # Con degradación lineal, a mitad de la vida queda el promedio de los extremos
+    # (0,9 con fin de vida al 80 %); Simpson necesita justo ese punto.
+    fade_mitad_vida = (1.0 + fade_fin_vida) / 2.0
+    precios_vertimiento = [float(x) for x in h3["precios_vertimiento_usd_mwh"]]
+    variacion = float(h3["variacion_sensibilidad"])
 
     titulo("paso 17: economía y dimensionamiento (hito H3)")
 
@@ -112,7 +117,7 @@ def main() -> None:
             s, meta, p = r.Serie, float(r.objetivo_lpsp), float(r.p_pv_mw)
             bal = (ghi[s].to_numpy(float) * p * cfg.planta.performance_ratio / GHI_STC - D)
             n_anios = bal.size / HORAS_ANIO
-            for d in DURACIONES_H:
+            for d in duraciones_h:
                 b = replace(cfg.bess, duracion_h=d)
                 e = capacidad_para_lpsp(bal, meta, b, D)
                 if not np.isfinite(e):
@@ -124,19 +129,19 @@ def main() -> None:
                             "p_pv_mw": p, "e_bess_mwh": e, "p_bess_mw": e / d,
                             "costo_anual_musd": c.anual_total_usd / 1e6, "frac_vertida": m.frac_vertida,
                             "ciclos_por_anio": m.ciclos_por_anio})
-            # degradación lineal 100 % -> 80 % en la vida calendario (batería de 4 h)
+            # degradación lineal 100 % -> fin de vida en la vida calendario (batería de 4 h)
             e0 = float(r.e_bess_mwh)
             lp = {}
-            for k in (1.0, 0.9, FADE_FIN_VIDA):
+            for k in (1.0, fade_mitad_vida, fade_fin_vida):
                 lp[k] = evaluar(bal, e0 * k, cfg.bess, D).lpsp
-            e_fin = capacidad_para_lpsp(bal, meta, cfg.bess, D) / FADE_FIN_VIDA
+            e_fin = capacidad_para_lpsp(bal, meta, cfg.bess, D) / fade_fin_vida
             cyc = float(r.ciclos_por_anio)
             vida_ciclos = eco.ciclos_vida / cyc if cyc > 0 else np.inf
             deg.append({"Serie": s, "meta_lpsp": meta, "e_bess_mwh": e0, "ciclos_por_anio": cyc,
                         "vida_ciclos_anios": vida_ciclos,
                         "vida_util_anios": min(eco.vida_bess_anios, vida_ciclos),
-                        "lpsp_inicio": lp[1.0], "lpsp_mitad_vida": lp[0.9], "lpsp_fin_vida": lp[FADE_FIN_VIDA],
-                        "lpsp_media_vida": (lp[1.0] + 4 * lp[0.9] + lp[FADE_FIN_VIDA]) / 6,  # Simpson
+                        "lpsp_inicio": lp[1.0], "lpsp_mitad_vida": lp[fade_mitad_vida], "lpsp_fin_vida": lp[fade_fin_vida],
+                        "lpsp_media_vida": (lp[1.0] + 4 * lp[fade_mitad_vida] + lp[fade_fin_vida]) / 6,  # Simpson
                         "e_fin_vida_mwh": e_fin, "aumento_e_fin_vida": e_fin / e0 - 1})
     pot = pd.DataFrame(pot); deg = pd.DataFrame(deg)
     ok = pot[pot.alcanzable]
@@ -153,7 +158,7 @@ def main() -> None:
                                     "lpsp_media_vida", "lpsp_fin_vida", "aumento_e_fin_vida"]].median().round(4).to_string())
 
     vt = []
-    for precio in PRECIOS_VERTIMIENTO:
+    for precio in precios_vertimiento:
         e2 = replace(eco, costo_vertimiento_usd_mwh=-precio)
         for (s, meta), g in frontera.groupby(["Serie", "meta_lpsp"]):
             costos = [costeo_fila(x.p_pv_mw, x.e_bess_mwh, dur, x.lpsp, x.frac_vertida, psh[s], cfg, e2).anual_total_usd
@@ -185,7 +190,8 @@ def main() -> None:
                           ("CAPEX batería", ["capex_bess_energia_usd_kwh", "capex_bess_potencia_usd_kw"]),
                           ("CAPEX FV", ["capex_pv_usd_kw"]),
                           ("Tasa de descuento", ["tasa_descuento"])]:
-        for signo, k in (("−30 %", 1 - VARIACION), ("+30 %", 1 + VARIACION)):
+        pct = f"{variacion * 100:.0f} %"
+        for signo, k in ((f"−{pct}", 1 - variacion), (f"+{pct}", 1 + variacion)):
             casos[f"{nombre} {signo}"] = replace(eco, **{c: getattr(eco, c) * k for c in campo})
     t11 = []
     for caso, e2 in casos.items():
