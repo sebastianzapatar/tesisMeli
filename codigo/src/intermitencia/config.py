@@ -153,6 +153,24 @@ class Economia:
     # (comportamiento anterior, que encarece la planta en un factor ILR).
     base_potencia_pv: str = "ac"
     relacion_dc_ac_pv: float = 1.34
+    # Valor de la energía que el sistema FV + BESS no sirve (ENS).
+    # "red": la red la cubre y se paga a la tarifa completa del usuario
+    # (G + T + D + C + PR + R), dada en COP/kWh y pasada a USD con la TRM.
+    # "voll": se valora al costo de racionamiento (comportamiento anterior,
+    # propio de un sistema aislado).
+    valor_ens: str = "voll"
+    precio_red_cop_kwh: float = 0.0
+    trm_cop_usd: float = 0.0
+
+    @property
+    def precio_red_usd_mwh(self) -> float:
+        """Tarifa de la red en USD/MWh (COP/kWh · 1000 / TRM)."""
+        return self.precio_red_cop_kwh * 1000.0 / self.trm_cop_usd if self.trm_cop_usd > 0 else 0.0
+
+    @property
+    def costo_ens_usd_mwh(self) -> float:
+        """Valor de cada MWh no servido por el sistema, según ``valor_ens``."""
+        return self.precio_red_usd_mwh if self.valor_ens == "red" else self.voll_usd_mwh
 
     @property
     def _factor_base_pv(self) -> float:
@@ -244,6 +262,10 @@ class Config:
             )
         if e.relacion_dc_ac_pv < 1.0:
             raise ValueError("economia.relacion_dc_ac_pv debe ser >= 1.")
+        if e.valor_ens not in {"red", "voll"}:
+            raise ValueError(f"economia.valor_ens='{e.valor_ens}' no es válido (usa 'red' o 'voll').")
+        if e.valor_ens == "red" and (e.precio_red_cop_kwh <= 0 or e.trm_cop_usd <= 0):
+            raise ValueError("Con valor_ens='red' hacen falta precio_red_cop_kwh y trm_cop_usd > 0.")
 
         s = self.barrido
         if not 0 < s.pct_min < s.pct_max:
@@ -298,6 +320,6 @@ class Config:
                 f"DoD {b.fraccion_utilizable*100:.0f} %",
                 f"  límite de potencia : {'SÍ' if b.limitar_potencia else 'NO'}",
                 f"Economía            : WACC {e.tasa_descuento*100:.1f} %, "
-                f"{e.vida_proyecto_anios} años, VoLL {e.voll_usd_mwh:.0f} USD/MWh",
+                f"{e.vida_proyecto_anios} años, ENS ({e.valor_ens}) {e.costo_ens_usd_mwh:.0f} USD/MWh",
             ]
         )

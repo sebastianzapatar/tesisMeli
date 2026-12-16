@@ -1,4 +1,9 @@
-"""Efecto de la base del CAPEX FV (kW AC o kW DC) sin volver a simular.
+"""Efecto de los cambios de costos del 16-dic-2026 sin volver a simular.
+
+Escenarios: (1) "ac + VoLL", como estaba hasta el 15-dic-2026; (2) "dc + VoLL",
+solo el CAPEX FV en kW DC; (3) "dc + red", vigente: CAPEX FV en kW DC y la ENS
+valorada a la tarifa de la red. También se reporta la LPSP en la que el costo
+marginal de la batería iguala el valor de la ENS (paso 10).
 
 La frontera planta–batería del paso 10 (la batería mínima que cumple cada
 meta con cada planta) no depende de los costos. Por eso se puede volver a
@@ -20,14 +25,15 @@ import numpy as np
 import pandas as pd
 
 from intermitencia import Config
-from intermitencia.economia import HORAS_ANIO, costear
+from intermitencia.economia import HORAS_ANIO, costear, lpsp_optima_por_voll
 
 cfg = Config.cargar()
 D = cfg.demanda_mw
 DURACION = cfg.bess.duracion_h
 P_COMUN = float(cfg.sustituto["planta_referencia_mw"])
 sal = cfg.rutas.salida / "articulo2"
-psh = pd.read_excel(sal / "10_sitios.xlsx").set_index("Serie")["PSH_desde_serie"]
+sitios = pd.read_excel(sal / "10_sitios.xlsx").set_index("Serie")
+psh = sitios["PSH_desde_serie"]
 frontera = pd.read_csv(sal / "10_sustitucion_planta_bateria.csv.gz")
 frontera = frontera[frontera.alcanzable]
 
@@ -39,9 +45,14 @@ def costo(x, serie, eco):
                    0.0, vert, D * HORAS_ANIO, eco)
 
 
+ESCENARIOS = {
+    "1 ac + VoLL": replace(cfg.economia, base_potencia_pv="ac", valor_ens="voll"),
+    "2 dc + VoLL": replace(cfg.economia, base_potencia_pv="dc", valor_ens="voll"),
+    "3 dc + red": replace(cfg.economia, base_potencia_pv="dc", valor_ens="red"),
+}
+
 filas = []
-for base in ("ac", "dc"):
-    eco = replace(cfg.economia, base_potencia_pv=base)
+for base, eco in ESCENARIOS.items():
     for (serie, meta), g in frontera.groupby(["Serie", "meta_lpsp"]):
         servida = D * HORAS_ANIO * (1 - meta)
         costos = [costo(x, serie, eco) for x in g.itertuples()]
@@ -63,3 +74,8 @@ tabla = (pd.DataFrame(filas)
          .median().round(1))
 print("Mediana de los 51 sitios")
 print(tabla.to_string())
+print("\nValor de la ENS y LPSP económicamente óptima (mediana y rango de los 51 sitios)")
+for base, eco in ESCENARIOS.items():
+    lo = lpsp_optima_por_voll(sitios.kappa_mwh, eco, DURACION, D)
+    print(f"  {base}: {eco.costo_ens_usd_mwh:.1f} USD/MWh -> LPSP óptima "
+          f"{np.median(lo):.1%} ({lo.min():.1%} a {lo.max():.1%})")

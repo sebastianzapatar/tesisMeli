@@ -16,10 +16,17 @@ conversiones se muestran explícitamente.
 | `economia.ciclos_vida` | 6000 | 5475 | ciclos | NREL ATB 2024, Utility-Scale Battery Storage | Supone «approximately one cycle per day» y 15 años de vida | Derivado: 365 × 15. En la corrida con costos citados el sistema hace 259 a 281 ciclos/año, así que la vida calendario es la que limita |
 | `bess.eff_carga`, `bess.eff_descarga` | 0,95 / 0,95 | 0,922 / 0,922 | — | NREL/TP-6A40-93281 | «The round-trip efficiency is chosen to be 85%» | √0,85 = 0,922 por etapa |
 | `economia.voll_usd_mwh` | 600 | 546,3 | USD/MWh | UPME, Costo Incremental Operativo de Racionamiento (CRO), citado en el Documento CREG 901 377 de 2026 (12-jun-2026), nota 28 | «Para junio 2026 este valor se ubica en $1.881,33, según la información publicada por la UPME» | 1881,33 COP/kWh ÷ 3443,59 COP/USD = 0,5463 USD/kWh. **Pendiente:** confirmar en la página de la UPME a qué escalón corresponde el valor |
+| `economia.valor_ens`, `economia.precio_red_cop_kwh` | ("voll") | "red", 414 | COP/kWh | Superintendencia de Servicios Públicos Domiciliarios (2026), *Boletín tarifario de energía eléctrica, 1er trimestre 2026* | Tablas 50 a 53, tarifa de usuarios no regulados por sector y nivel de tensión (Formato SUI TC2): Industrial NT4 = 409 (Centro), 362 (Occidente), 452 (Oriente), 432 (Sur) | Agregado el 16-dic-2026 por decisión del director: la red cubre la ENS y se paga a la tarifa completa (G+T+D+C+PR+R). Promedio de las cuatro ADD = 413,75 ≈ 414 COP/kWh ÷ 3443,59 = 120,2 USD/MWh. El VoLL queda como opción (`valor_ens: "voll"`) |
 | (TRM usada en la conversión) | — | 3443,59 | COP/USD | TRM del 30-jun-2026 reportada por *Portafolio* | «estaba en 3.443,59 pesos» | Conviene reemplazarla por el promedio de junio de 2026 del Banco de la República |
 | `economia.tasa_descuento` | 0,10 | 0,115 | — (real) | Documento CREG 901 355 de 2026, *Tasa de descuento para proyectos requeridos en el STN* (soporte de la Res. CREG 101 101 de 2026) | §5.1.1.3 y Tabla 2: «WACC real antes impuestos del 11,5%», fijado en la Res. CREG 083 de 2008 | Real y antes de impuestos; coherente con costos en moneda constante |
 
 ## Lo que queda abierto
+
+- **Tarifa de la red.** Es un promedio nacional del primer trimestre de 2026 para
+  usuarios no regulados industriales en NT4; cada subestación está en un mercado
+  distinto (de 247 COP/kWh en mercados sin ADD a 452 en el ADD Oriente). Si se quiere
+  más detalle, asignar a cada sitio la tarifa de su ADD. Un usuario regulado pagaría
+  el CU, mucho mayor (por ejemplo, CU N4 de ENELAR en noviembre de 2026: 921 COP/kWh).
 
 - **Seguimiento.** El costo del ATB es de una planta con seguidor a un eje, pero el
   modelo de generación usa la GHI horizontal (sin la ganancia del seguidor). En

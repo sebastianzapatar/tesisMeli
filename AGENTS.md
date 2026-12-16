@@ -22,7 +22,7 @@ y `datos/`.
 cd codigo
 python3.12 -m venv .venv                      # ya existe si alguien lo creó
 ./.venv/bin/python -m pip install -e ".[dev,rapido,notebook]"
-./.venv/bin/python -m pytest tests/ -q        # 99 tests, deben pasar siempre
+./.venv/bin/python -m pytest tests/ -q        # 101 tests, deben pasar siempre
 ./run_todo.sh                                 # pipeline completo (requiere datos)
 ./.venv/bin/python experimentos/sintetico_resolucion_BM.py   # no requiere datos
 ```
@@ -128,9 +128,11 @@ Estados revisados el 15 de diciembre de 2026. Las tareas se hicieron en los paso
 - [x] **B5: análisis de sensibilidad.** Agrega el paso
   `pipeline/04b_sensibilidad.py`, un tornado de P_pv*, E_bess* y costo total
   frente a ±30 % de VoLL, CAPEX del BESS, CAPEX FV y tasa de descuento.
-- [B] **B6 (C9): alcance del servicio.** Esperar la decisión de
+- [~] **B6 (C9): alcance del servicio.** Esperar la decisión de
   `REVISION_TESIS.md §5.1`. Deja preparada la demanda como serie (perfil
   horario desde archivo) además del valor plano: `demanda.perfil: null | ruta`.
+  *Estado:* decidido el 16-dic-2026: conectado a la red, la ENS se paga a la tarifa
+  completa (`economia.valor_ens: "red"`). Falta el perfil de demanda desde archivo.
 
 ### Bloque C: resultados nuevos
 

@@ -21,7 +21,7 @@ Todos los comandos se corren desde la carpeta `codigo/`.
 cd codigo
 python3.12 -m venv .venv
 ./.venv/bin/python -m pip install -e ".[dev,rapido,notebook]"
-./.venv/bin/python -m pytest tests/ -q      # 99 tests
+./.venv/bin/python -m pytest tests/ -q      # 101 tests
 ```
 
 Python 3.11–3.12. `numba` es opcional: sin él todo funciona, pero la
@@ -90,8 +90,8 @@ python figuras/generar_todas.py
 
 ## Resultados principales
 
-> Las cifras de costos de esta sección son de la base AC del CAPEX FV, anterior al
-> 16-dic-2026; ver [Fuentes de los costos](#fuentes-de-los-costos).
+> Las cifras de costos de esta sección son de antes del 16-dic-2026 (CAPEX FV en base AC y
+> energía no servida al VoLL); ver [Fuentes de los costos](#fuentes-de-los-costos).
 
 Batería operada entre 10 % y 90 % de su capacidad, planta común de 7,5 veces la
 demanda, almacenamiento en horas de demanda (valores nominales).
@@ -168,8 +168,20 @@ repositorio.
 > Estimación sin volver a simular (`codigo/experimentos/recostear_base_capex_pv.py`): el
 > costo total por MWh servido baja 11–15 % (13–15 % en el sistema de mínimo costo) y la planta de mínimo costo sube 0,5D para
 > 2 % y 1 %; las métricas B, M y κ y el modelo de ln κ no cambian.
+>
+> **Valor de la energía no servida (16-dic-2026).** El sistema está conectado a la red: la
+> energía que no sirve la cubre la red y se paga a la tarifa completa de un usuario no
+> regulado industrial en NT4 (414 COP/kWh = 120 USD/MWh; Superservicios, boletín tarifario
+> del 1er trimestre de 2026). Antes se valoraba al VoLL (546 USD/MWh), que es propio de un
+> sistema aislado; queda como opción `economia.valor_ens: "voll"`. Con las metas fijas de
+> LPSP el sistema de mínimo costo no cambia (el costo de la ENS es el mismo en toda la
+> frontera), pero el costo total baja otros 4–22 USD/MWh. Además, en 49 de los 51 sitios el
+> costo marginal de la batería supera la tarifa en todo el tramo exponencial (LPSP ≤ 30 %):
+> frente a la red, las metas de 5, 2 y 1 % son una exigencia de firmeza, no un óptimo
+> económico.
 
 Los costos de `config.yaml` tienen su fuente en el comentario de cada línea:
 NREL ATB 2024 (planta FV, pasada de kW AC a kW DC con su ILR de 1,34), Cole, Ramasamy y Turan (2025) (batería), Documento
-CREG 901 355 de 2026 (tasa de descuento) y Documento CREG 901 377 de 2026 con
-la TRM del 30 de junio de 2026 (valor de la energía no suministrada).
+CREG 901 355 de 2026 (tasa de descuento), boletín tarifario de la Superservicios del 1er
+trimestre de 2026 (tarifa de la red que valora la energía no suministrada) y Documento
+CREG 901 377 de 2026 (VoLL, como alternativa), con la TRM del 30 de junio de 2026.

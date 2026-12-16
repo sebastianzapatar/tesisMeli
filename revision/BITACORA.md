@@ -14,8 +14,8 @@
   (T08, T10, coeficientes del modelo, κ) coinciden con `13_cifras.json`,
   `19_cifras_hitos.json` y `10_sitios.xlsx`. Los pasos 10–19 no se volvieron a correr porque
   los Excel no están en este computador.
-- **Decisiones que hacen falta:** ver §6, puntos 2 y 3. El punto 1 (CAPEX FV) quedó
-  resuelto en el código el 16-dic-2026; falta volver a correr el pipeline.
+- **Decisiones:** los puntos 1 (CAPEX FV) y 2 (valor de la ENS) de §6 quedaron resueltos en
+  el código el 16-dic-2026; falta volver a correr el pipeline con los datos.
 
 ## Estado al 18 de noviembre de 2026 (hitos H4 a H6)
 
@@ -403,12 +403,27 @@ Por orden de importancia:
 
    No cambian B, M, κ, el modelo de ln κ ni el costo de la batería. Queda como supuesto
    conservador que se paga el seguidor sin modelar su ganancia (GHI horizontal).
-2. **Coherencia del servicio (T01).** El acta de la Entrega 1 fija «batería detrás del medidor;
-   la red cubre la ENS», pero el caso base valora la ENS al VoLL (costo de racionamiento),
-   le da valor cero al vertimiento y se compara con sistemas aislados (Ta'u, Tokelau). Si la
-   red cubre la ENS, su costo es el de la energía comprada a la red, no el racionamiento.
-   Hay que escoger un marco y escribirlo igual en los capítulos 3–5 y en el artículo 2.
-3. **VoLL:** confirmar en la página de la UPME a qué escalón del costo de racionamiento
+2. **Coherencia del servicio (decidido el 16-dic-2026, falta correr).** El director decidió
+   que la energía no servida la cubre la red y se valora a la tarifa completa de la energía
+   (G+T+D+C+PR+R). `economia.valor_ens: "red"` con 414 COP/kWh = 120,2 USD/MWh (usuario no
+   regulado industrial NT4, promedio de las ADD; Superservicios, boletín del 1T 2026, Tablas
+   50–53); `"voll"` conserva lo anterior. Estimación con la frontera guardada
+   (`experimentos/recostear_base_capex_pv.py`, CAPEX en DC):
+
+   | Sistema | Meta | DC + VoLL (USD/MWh) | DC + red (USD/MWh) |
+   |---|---|---|---|
+   | Mínimo costo | 5 % | 306 | 284 |
+   | Mínimo costo | 2 % | 308 | 299 |
+   | Mínimo costo | 1 % | 321 | 317 |
+
+   Con metas fijas el sistema de mínimo costo no cambia. Lo que sí cambia es la lectura
+   económica: la LPSP donde el costo marginal de la batería iguala la tarifa queda por encima
+   de 30 % en 49 de 51 sitios (mediana 84 %, fuera del rango de la ley), así que la batería
+   del tramo de varios días no se paga con la energía que evita comprar. El suministro firme
+   FV + BESS cuesta unas 2,4–2,6 veces la tarifa. Hay que reescribir con este marco el
+   capítulo 4 (costo de la confiabilidad, figura 4.7), la discusión y el artículo 2, y
+   decidir si el vertimiento se vende a la red en el caso base (hoy vale 0).
+3. **VoLL (ahora solo alternativa):** confirmar en la página de la UPME a qué escalón del costo de racionamiento
    corresponde el valor de 1881,33 COP/kWh (`config.yaml`, marcado PENDIENTE).
 4. **Validación espacial con coordenadas.** Ya existe `datos/coordenadas_subestaciones.csv`
    (aproximadas al municipio). T07 pedía bloques geográficos; hoy los bloques son por
@@ -422,7 +437,7 @@ Por orden de importancia:
 7. **Previsión perfecta:** el acta de T01 habla de un horizonte de 48 h, pero la cota de
    programación lineal usa ventanas de 60 días (`reglas_articulo2.lp_dias_por_ventana`).
    Es una cota más fuerte; basta con decirlo así en el texto.
-8. **Entrega 3:** dice 93 tests (hoy son 99) y da dos rangos distintos para las baterías de
+8. **Entrega 3:** dice 93 tests (hoy son 101) y da dos rangos distintos para las baterías de
    los proyectos solares reales (72–87 h en la Tabla 2 y 48–120 h en la sección 6).
 9. **Repositorio:** la tesis en LaTeX no se versiona (`tesis_latex/` en `.gitignore`), así
    que los capítulos llegan al director por otra vía. Duplicados por borrar (D4, pedir
@@ -534,6 +549,11 @@ Por orden de importancia:
   computador del director).
 - Siguiente paso concreto: Melisa corre `./run_todo.sh rapido` y actualiza las cifras de
   costos del capítulo 4, del artículo 2 y del README.
+- Después, en la misma sesión: el director decidió valorar la ENS a la tarifa de la red con
+  todos sus componentes. `economia.valor_ens` ("red" vigente, "voll" anterior),
+  `precio_red_cop_kwh` = 414 y `trm_cop_usd` = 3443,59; `costear`, el costo marginal de la
+  ENS evitada, `lpsp_optima_por_voll`, la sensibilidad de T11 y las figuras 4.7, 4.9 y 5.1
+  usan el valor vigente. Tests: 101 pasan.
 
 ### Plantilla para la próxima sesión
 

@@ -139,8 +139,11 @@ def main() -> None:
     precios = {p["nombre"]: p["usd_mwh"] for p in mundo["precios"]}
     subasta = next(v for k, v in precios.items() if "subasta" in k.lower())
     voll = next(v for k, v in precios.items() if "voll" in k.lower())
-    for v, txt, c in [(subasta, f"2026 auction ≈ {subasta:.0f}", "#3D6B2A"),
-                      (voll, f"VoLL {voll:.0f}", "#B03A2E")]:
+    lineas = [(subasta, f"2026 auction ≈ {subasta:.0f}", "#3D6B2A"), (voll, f"VoLL {voll:.0f}", "#B03A2E")]
+    red = next((v for k, v in precios.items() if "tarifa de la red" in k.lower()), None)
+    if red is not None:   # valor de la ENS vigente (economia.valor_ens = "red")
+        lineas.insert(1, (red, f"Grid tariff {red:.0f}", "#5B6577"))
+    for v, txt, c in lineas:
         ax_b.axvline(v, color=c, ls="--", lw=1.0, zorder=1)
         ax_b.text(v * 1.06, len(filas_b) - 1, txt, color=c, fontsize=6.5, va="center")
     ax_b.set_xlim(50, 30000)

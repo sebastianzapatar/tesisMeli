@@ -16,7 +16,7 @@ T09  Batería con potencia propia y vida útil:
      d) valor del vertimiento: el excedente vertido se vende a 0, 46 y
         92 USD/MWh y se vuelve a elegir el sistema de mínimo costo.
 T10  Ley estirada: resumen de beta, ΔAIC y error estándar de kappa.
-T11  Sensibilidad ±30 % del VoLL, el CAPEX de la batería, el CAPEX de la
+T11  Sensibilidad ±30 % del valor de la ENS (precio de la red o VoLL), el CAPEX de la batería, el CAPEX de la
      planta y la tasa de descuento sobre la planta óptima, la batería óptima
      y el costo total (se recostea la frontera planta–batería del paso 10,
      que no depende de los costos).
@@ -186,7 +186,8 @@ def main() -> None:
 
     # ---------------- T11: sensibilidad ±30 % ---------------------------
     casos = {"base": eco}
-    for nombre, campo in [("VoLL", ["voll_usd_mwh"]),
+    ens = ("Precio de la red", ["precio_red_cop_kwh"]) if eco.valor_ens == "red" else ("VoLL", ["voll_usd_mwh"])
+    for nombre, campo in [ens,
                           ("CAPEX batería", ["capex_bess_energia_usd_kwh", "capex_bess_potencia_usd_kw"]),
                           ("CAPEX FV", ["capex_pv_usd_kw"]),
                           ("Tasa de descuento", ["tasa_descuento"])]:

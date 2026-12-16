@@ -120,3 +120,25 @@ def test_config_usa_base_dc():
     eco = Config.cargar().economia
     assert eco.base_potencia_pv == "dc"
     assert eco.capex_pv_usd_kw_modelo == pytest.approx(eco.capex_pv_usd_kw / eco.relacion_dc_ac_pv)
+
+
+def test_valor_ens_red_y_voll():
+    """La ENS se valora a la tarifa de la red (COP/kWh / TRM) o al VoLL."""
+    red = replace(ECO, valor_ens="red", precio_red_cop_kwh=414.0, trm_cop_usd=3443.59)
+    assert red.costo_ens_usd_mwh == pytest.approx(414.0 * 1000 / 3443.59)
+    assert ECO.costo_ens_usd_mwh == pytest.approx(546.3)          # por defecto: VoLL
+    ens = 1000.0                                                   # MWh/año
+    a = costear(150.0, 0.0, 0.0, ens, 0.0, 0.0, 20 * HORAS_ANIO, ECO)
+    b = costear(150.0, 0.0, 0.0, ens, 0.0, 0.0, 20 * HORAS_ANIO, red)
+    assert a.anual_ens_usd == pytest.approx(546.3 * ens)
+    assert b.anual_ens_usd == pytest.approx(414.0 * 1000 / 3443.59 * ens)
+    # Solo cambia el término de la ENS.
+    assert a.anual_total_usd - b.anual_total_usd == pytest.approx(a.anual_ens_usd - b.anual_ens_usd)
+
+
+def test_config_valor_ens_red():
+    from intermitencia.config import Config
+
+    eco = Config.cargar().economia
+    assert eco.valor_ens == "red"
+    assert 50.0 < eco.costo_ens_usd_mwh < eco.voll_usd_mwh

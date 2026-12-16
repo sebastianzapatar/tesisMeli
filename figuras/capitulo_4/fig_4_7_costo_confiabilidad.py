@@ -45,7 +45,8 @@ def main() -> None:
     c_e = json.loads((RESULTADOS / "10_resumen.json").read_text())["c_E_usd_mwh_anio"]
     D = CFG.demanda_mw
     d_anual = D * 8760.0
-    voll = CFG.economia.voll_usd_mwh
+    voll = CFG.economia.costo_ens_usd_mwh   # tarifa de la red o VoLL (economia.valor_ens)
+    nombre_ens = "Grid price" if CFG.economia.valor_ens == "red" else "VoLL"
 
     fig, ejes = rejilla(2, 2, alto_ej=1.75, sep_v=0.85, y0=0.75, arriba=0.45)
     (ax_a, ax_b), (ax_c, ax_d) = ejes
@@ -88,7 +89,7 @@ def main() -> None:
     ax_b.fill_between(lp, q25, q75, color=AZUL, alpha=0.25, lw=0)
     ax_b.plot(lp, q50, color=AZUL, lw=1.6)
     ax_b.axhline(voll, color=NARANJA, lw=1.2, ls="--")
-    ax_b.text(0.0056, voll * 1.15, f"VoLL = {voll:.0f} USD/MWh", color=NARANJA, fontsize=7.5,
+    ax_b.text(0.0056, voll * 1.15, f"{nombre_ens} = {voll:.0f} USD/MWh", color=NARANJA, fontsize=7.5,
               ha="right", va="bottom")
     ax_b.set_xscale("log")
     ax_b.set_yscale("log")

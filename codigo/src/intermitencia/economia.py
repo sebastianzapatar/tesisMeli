@@ -140,7 +140,8 @@ def costear(
         + eco.opex_bess_usd_kwh_anio * e_bess_mwh * 1000.0
     )
 
-    anual_ens = eco.voll_usd_mwh * ens_mwh_anio
+    # Valor de la ENS: tarifa de la red o VoLL, según economia.valor_ens.
+    anual_ens = eco.costo_ens_usd_mwh * ens_mwh_anio
     anual_vert = eco.costo_vertimiento_usd_mwh * vertimiento_mwh_anio
     anual_total = anual_capex + anual_opex + anual_ens + anual_vert
 
@@ -179,9 +180,10 @@ def costo_marginal_ens_evitada(
 ) -> pd.DataFrame:
     """Costo marginal de la ENS evitada [USD/MWh] a lo largo de la curva.
 
-    Se agrega batería mientras el MCAE esté **por debajo** del VoLL. El
-    cruce ``MCAE = VoLL`` es el óptimo económico, y sustituye al
-    heurístico ``conf_max * 0.99``.
+    Se agrega batería mientras el MCAE esté **por debajo** del valor de la
+    ENS (``Economia.costo_ens_usd_mwh``: tarifa de la red o VoLL). El cruce
+    es el óptimo económico, y sustituye al heurístico ``conf_max * 0.99``.
+    La columna conserva el nombre ``supera_voll`` por compatibilidad.
     """
     caps = np.asarray(capacidades_mwh, dtype=float)
     ens = np.asarray(ens_mwh_anio, dtype=float)
@@ -218,7 +220,7 @@ def costo_marginal_ens_evitada(
             "delta_capacidad_mwh": d_cap,
             "ens_evitada_mwh_anio": d_ens,
             "mcae_usd_mwh": mcae,
-            "supera_voll": mcae > eco.voll_usd_mwh,
+            "supera_voll": mcae > eco.costo_ens_usd_mwh,
         }
     )
 
@@ -282,11 +284,14 @@ def costo_por_punto_lpsp(kappa_mwh, lpsp, eco: Economia, duracion_h: float,
 
 def lpsp_optima_por_voll(kappa_mwh, eco: Economia, duracion_h: float,
                          demanda_mw: float):
-    """LPSP donde el costo marginal del almacenamiento iguala el VoLL.
+    """LPSP donde el costo marginal del almacenamiento iguala el valor de la ENS.
+
+    El valor es ``Economia.costo_ens_usd_mwh`` (tarifa de la red o VoLL); el
+    nombre de la función se conserva por compatibilidad.
 
     Igualando ``c_E kappa / (LPSP D_anual) = VoLL`` se obtiene
     ``LPSP_opt = c_E kappa / (VoLL D_anual)``. Por debajo de esa LPSP,
     cada MWh de ENS evitado con batería cuesta más que su valor.
     """
     c_e = costo_anual_bess_por_mwh(eco, duracion_h)
-    return np.asarray(kappa_mwh, float) * c_e / (eco.voll_usd_mwh * demanda_mw * HORAS_ANIO)
+    return np.asarray(kappa_mwh, float) * c_e / (eco.costo_ens_usd_mwh * demanda_mw * HORAS_ANIO)

@@ -92,6 +92,8 @@ def main() -> None:
     lo = lpsp_optima_por_voll(s.kappa_mwh, cfg.economia, cfg.bess.duracion_h, cfg.demanda_mw)
     f["lpsp_voll_min_med_max"] = q(lo)
     f["voll"] = cfg.economia.voll_usd_mwh
+    f["valor_ens"] = cfg.economia.valor_ens
+    f["costo_ens_usd_mwh"] = cfg.economia.costo_ens_usd_mwh
     for m in ("PSH", "PSH+B", "PSH+M", "PSH+B+M", "PSH+CV", "PSH+racha", "PSH+ac1kt", "PSH+B+M+ac1kt",
               "difusion", "difusion+B+M"):
         f[f"modelo_{m}"] = {k: (None if pd.isna(v) else (float(v) if isinstance(v, (int, float, np.floating)) else v))

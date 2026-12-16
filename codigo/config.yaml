@@ -180,6 +180,25 @@ economia:
   # PENDIENTE: confirmar en la página de la UPME a qué escalón corresponde.
   voll_usd_mwh: 546.3
 
+  # Valor de la energía que el sistema FV + BESS no sirve (decisión del
+  # director, 16-dic-2026): la cubre la red y se paga a la tarifa completa,
+  # con todos sus componentes (G + T + D + C + PR + R).
+  #   "red"  -> precio_red_cop_kwh / trm_cop_usd   (vigente)
+  #   "voll" -> voll_usd_mwh, costo de racionamiento (sistema aislado; anterior)
+  valor_ens: "red"
+  # Superintendencia de Servicios Públicos Domiciliarios (2026), Boletín
+  # tarifario de energía eléctrica, 1er trimestre de 2026, Tablas 50 a 53:
+  # tarifa de usuarios no regulados, sector Industrial, nivel de tensión 4
+  # (Formato SUI TC2). Centro 409, Occidente 362, Oriente 452 y Sur 432 COP/kWh;
+  # promedio de las cuatro áreas de distribución = 413,75 COP/kWh. Una carga
+  # plana de 20 MW en una subestación es un usuario no regulado en NT4.
+  # (Mercados sin ADD: 247 COP/kWh. Referencia regulada: CU N4 de ENELAR,
+  # noviembre de 2026, 921,44 COP/kWh, con R excepcionalmente alto ese mes.)
+  precio_red_cop_kwh: 414.0
+  # TRM del 30-jun-2026 (la misma de la conversión del VoLL): 3443,59 COP/USD
+  # -> 414 / 3443,59 = 120,2 USD/MWh.
+  trm_cop_usd: 3443.59
+
   # Ingreso perdido por vertimiento (si aplica). 0 = no se penaliza.
   costo_vertimiento_usd_mwh: 0.0
 

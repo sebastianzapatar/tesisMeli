@@ -159,6 +159,13 @@
    "detalle": "1881,33 COP/kWh",
    "fuente": "CREG 901 377 de 2026",
    "url": "https://gestornormativo.creg.gov.co/gestor/entorno/docs/pdf/doc_creg_0901_377_2026.pdf"
+  },
+  {
+   "nombre": "Tarifa de la red, usuario no regulado industrial NT4, 1T 2026",
+   "usd_mwh": 120.2,
+   "detalle": "414 COP/kWh (promedio de las ADD Centro, Occidente, Oriente y Sur) a 3443,59 COP/USD",
+   "fuente": "Superservicios (2026), Boletín tarifario de energía eléctrica, 1er trimestre 2026, Tablas 50-53",
+   "url": "https://www.superservicios.gov.co/sites/default/files/inline-files/Boletin-Tarifario-Energia-electrica-primer-trimestre-2026.pdf"
   }
  ],
  "contexto": [

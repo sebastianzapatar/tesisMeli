@@ -1,7 +1,7 @@
 """Figura 4.9 — Costos separados, duración de la batería, vertimiento y sensibilidad (hito H3).
 
 (a) Costo por MWh servido separado en planta FV, batería y energía no
-    suministrada (VoLL·ENS), para la planta común (7,5D, solo batería) y el
+    suministrada (valor de la ENS × ENS), para la planta común (7,5D, solo batería) y el
     sistema de mínimo costo, por meta: mediana de los 51 sitios (T08).
 (b) Costo anual relativo al de una batería de 4 h cuando la duración E/P
     cambia, con la planta de mínimo costo fija: mediana y rango
@@ -62,7 +62,7 @@ def main() -> None:
         k += 0.6
     ax_a.set_xticks(pos, etiquetas, fontsize=7)
     ax_a.legend(handles=[Patch(color=c, label=n) for n, c in (("PV plant", "#E8B04B"), ("BESS", AZUL),
-                                                              ("VoLL·ENS", GRIS))],
+                                                              ("ENS cost", GRIS))],
                 loc="upper left", fontsize=6.8, ncol=3, handlelength=1.0, columnspacing=0.8)
     ax_a.set_ylim(0, 520)
     formatear_eje(ax_a, xlabel="C: common plant · L: least cost",
@@ -105,8 +105,9 @@ def main() -> None:
 
     # (d) tornado, meta 2 %
     s = t11[t11.meta_lpsp == 0.02].groupby("caso", sort=False).cambio_costo_total_usd_mwh.median()
+    ens = ("Grid price", "Precio de la red") if "Precio de la red −30 %" in s.index else ("VoLL", "VoLL")
     nombres = [("Discount rate", "Tasa de descuento"), ("PV CAPEX", "CAPEX FV"),
-               ("BESS CAPEX", "CAPEX batería"), ("VoLL", "VoLL")]
+               ("BESS CAPEX", "CAPEX batería"), ens]
     for i, (en, es) in enumerate(nombres):
         lo, hi = s[f"{es} −30 %"] * 100, s[f"{es} +30 %"] * 100
         ax_d.barh(i, lo, color=AZUL, height=0.6)
