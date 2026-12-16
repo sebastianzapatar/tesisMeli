@@ -141,6 +141,19 @@ economia:
   # NREL ATB 2024, Utility-Scale PV: "$1.56/WAC overnight capital cost
   # (plus grid connection cost) in 2023" (100 MWdc, seguimiento a 1 eje, ILR 1,34).
   capex_pv_usd_kw: 1560.0        # USD/kW_ac
+  # La planta de referencia del ATB es de seguimiento a un eje con relación
+  # DC/AC (ILR) de 1,34 y sus costos están en kW AC (NREL ATB 2024,
+  # Utility-Scale PV y Utility-Scale PV-Plus-Battery: "the PV component has a
+  # DC-to-AC ratio (or inverter loading ratio [ILR]) of 1.34"; "Units using
+  # capacity above represent kWAC").
+  # El modelo de generación usa la potencia DC (P = P_nom·GHI/1000·PR, sin
+  # recorte del inversor), así que el costo se pasa a kW DC:
+  #   1560 / 1,34 = 1164 USD/kW_dc   y   22 / 1,34 = 16,4 USD/kW_dc-año.
+  # "ac" aplica 1560 USD/kW a la potencia DC (versión hasta el 15-dic-2026:
+  # sobrestima la planta en un 34 %). Sigue siendo conservador: se paga el
+  # seguidor sin modelar su ganancia de energía (GHI horizontal).
+  base_potencia_pv: "dc"
+  relacion_dc_ac_pv: 1.34
   # Cole, Ramasamy y Turan (2025), Cost Projections for Utility-Scale Battery
   # Storage: 2025 Update, NREL/TP-6A40-93281, Fig. 2 (2024, USD 2024):
   # costo de energía 241 USD/kWh y de potencia 372 USD/kW.

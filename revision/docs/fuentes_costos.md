@@ -8,6 +8,7 @@ conversiones se muestran explícitamente.
 |---|---:|---:|---|---|---|---|
 | `economia.capex_pv_usd_kw` | 1100 | 1560 | USD/kW_ac | NREL, Annual Technology Baseline 2024, Utility-Scale PV | Sección de CAPEX: «$1.56/WAC overnight capital cost (plus grid connection cost) in 2023» | Planta de referencia de 100 MWdc (74,6 MWac), seguimiento a un eje, ILR 1,34 |
 | `economia.opex_pv_usd_kw_anio` | 18 | 22 | USD/kW_ac-año | NREL ATB 2024, Utility-Scale PV | «fixed O&M (FOM) cost of $22/kWAC-yr for 2023» | — |
+| `economia.base_potencia_pv`, `economia.relacion_dc_ac_pv` | ("ac") | "dc", 1,34 | — | NREL ATB 2024, Utility-Scale PV y Utility-Scale PV-Plus-Battery | «Units using capacity above represent kWAC»; «the PV component has a DC-to-AC ratio (or inverter loading ratio [ILR]) of 1.34» | Agregado el 16-dic-2026. El modelo usa P_nom en kW DC, así que el costo se divide por el ILR: 1560/1,34 = 1164 USD/kW_dc y 22/1,34 = 16,4 USD/kW_dc-año. Antes se aplicaba 1560 a la potencia DC (planta 34 % más cara) |
 | `economia.capex_bess_energia_usd_kwh` | 250 | 241 | USD/kWh | Cole, Ramasamy y Turan (2025), *Cost Projections for Utility-Scale Battery Storage: 2025 Update*, NREL/TP-6A40-93281 | Figura 2 y texto: «the energy cost is $241/kWh» | USD de 2024 |
 | `economia.capex_bess_potencia_usd_kw` | 150 | 372 | USD/kW | Ídem | «power cost is $379/kW adjusted down by $7/kW for a final power cost of $372/kW» | Chequeo: 241 × 4 + 372 = 1336 USD/kW = 334 USD/kWh, igual al valor de 2024 de la Tabla 2 (caso medio) |
 | `economia.opex_bess_usd_kwh_anio` | 6 | 13,36 | USD/kWh-año | Ídem | «The FOM value selected is 4% of the $/kW capacity cost for a 4-hour battery» | 0,04 × 1336 USD/kW = 53,4 USD/kW-año ÷ 4 h = 13,36 USD/kWh-año |
@@ -19,6 +20,13 @@ conversiones se muestran explícitamente.
 | `economia.tasa_descuento` | 0,10 | 0,115 | — (real) | Documento CREG 901 355 de 2026, *Tasa de descuento para proyectos requeridos en el STN* (soporte de la Res. CREG 101 101 de 2026) | §5.1.1.3 y Tabla 2: «WACC real antes impuestos del 11,5%», fijado en la Res. CREG 083 de 2008 | Real y antes de impuestos; coherente con costos en moneda constante |
 
 ## Lo que queda abierto
+
+- **Seguimiento.** El costo del ATB es de una planta con seguidor a un eje, pero el
+  modelo de generación usa la GHI horizontal (sin la ganancia del seguidor). En
+  Colombia (latitud de 1 a 11° N) una planta fija con inclinación igual a la
+  latitud recibe casi lo mismo que el plano horizontal, así que el supuesto es
+  conservador: se paga el seguidor sin contar su energía. Para cerrarlo hace falta un
+  costo citado de planta fija en USD/W_DC.
 
 - **Año del dólar.** La FV viene de cifras de 2023 del ATB 2024, cuyo año base es
   2022, y el BESS está en USD de 2024. La diferencia (≈5–7 %) es pequeña frente al

@@ -21,7 +21,7 @@ Todos los comandos se corren desde la carpeta `codigo/`.
 cd codigo
 python3.12 -m venv .venv
 ./.venv/bin/python -m pip install -e ".[dev,rapido,notebook]"
-./.venv/bin/python -m pytest tests/ -q      # 97 tests
+./.venv/bin/python -m pytest tests/ -q      # 99 tests
 ```
 
 Python 3.11–3.12. `numba` es opcional: sin él todo funciona, pero la
@@ -90,6 +90,9 @@ python figuras/generar_todas.py
 
 ## Resultados principales
 
+> Las cifras de costos de esta sección son de la base AC del CAPEX FV, anterior al
+> 16-dic-2026; ver [Fuentes de los costos](#fuentes-de-los-costos).
+
 Batería operada entre 10 % y 90 % de su capacidad, planta común de 7,5 veces la
 demanda, almacenamiento en horas de demanda (valores nominales).
 
@@ -157,7 +160,16 @@ repositorio.
 
 ## Fuentes de los costos
 
+> **Cambio del 16 de diciembre de 2026.** El CAPEX y el O&M de la planta FV del ATB están
+> en kW AC (planta de referencia con ILR 1,34), pero el modelo de generación usa la potencia
+> DC. Ahora `economia.base_potencia_pv: "dc"` divide el costo por 1,34 (1164 USD/kW_dc).
+> Las tablas de `codigo/resultados/articulo2/` y las cifras de costos de esta página son de
+> la base anterior (`"ac"`) hasta que se vuelva a correr `./run_todo.sh` con los datos.
+> Estimación sin volver a simular (`codigo/experimentos/recostear_base_capex_pv.py`): el
+> costo total por MWh servido baja 11–15 % (13–15 % en el sistema de mínimo costo) y la planta de mínimo costo sube 0,5D para
+> 2 % y 1 %; las métricas B, M y κ y el modelo de ln κ no cambian.
+
 Los costos de `config.yaml` tienen su fuente en el comentario de cada línea:
-NREL ATB 2024 (planta FV), Cole, Ramasamy y Turan (2025) (batería), Documento
+NREL ATB 2024 (planta FV, pasada de kW AC a kW DC con su ILR de 1,34), Cole, Ramasamy y Turan (2025) (batería), Documento
 CREG 901 355 de 2026 (tasa de descuento) y Documento CREG 901 377 de 2026 con
 la TRM del 30 de junio de 2026 (valor de la energía no suministrada).

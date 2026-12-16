@@ -97,3 +97,26 @@ def test_supuestos_h3_en_config():
     assert 0.0 < fin < 1.0
     assert 0.0 in [float(x) for x in h3["precios_vertimiento_usd_mwh"]]   # caso base sin venta
     assert 0.0 < float(h3["variacion_sensibilidad"]) < 1.0
+
+
+def test_capex_pv_base_dc():
+    """Con base "dc" el costo por kW AC citado se divide por el ILR; "ac" es lo anterior."""
+    p_mw, f = 150.0, crf(ECO.tasa_descuento, ECO.vida_proyecto_anios)
+    ac = costear(p_mw, 0.0, 0.0, 0.0, 0.0, 0.0, 20 * HORAS_ANIO, ECO)
+    dc = costear(p_mw, 0.0, 0.0, 0.0, 0.0, 0.0, 20 * HORAS_ANIO,
+                 replace(ECO, base_potencia_pv="dc", relacion_dc_ac_pv=1.34))
+    assert ac.capex_pv_usd == pytest.approx(1560e3 * p_mw)
+    assert dc.capex_pv_usd == pytest.approx(1560e3 / 1.34 * p_mw)
+    assert dc.anual_total_usd == pytest.approx((1560e3 * f + 22e3) / 1.34 * p_mw)
+    # Con ILR = 1 las dos bases coinciden.
+    uno = costear(p_mw, 0.0, 0.0, 0.0, 0.0, 0.0, 20 * HORAS_ANIO,
+                  replace(ECO, base_potencia_pv="dc", relacion_dc_ac_pv=1.0))
+    assert uno.anual_total_usd == pytest.approx(ac.anual_total_usd)
+
+
+def test_config_usa_base_dc():
+    from intermitencia.config import Config
+
+    eco = Config.cargar().economia
+    assert eco.base_potencia_pv == "dc"
+    assert eco.capex_pv_usd_kw_modelo == pytest.approx(eco.capex_pv_usd_kw / eco.relacion_dc_ac_pv)

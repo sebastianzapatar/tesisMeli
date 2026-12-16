@@ -146,6 +146,27 @@ class Economia:
     ciclos_vida: int
     voll_usd_mwh: float
     costo_vertimiento_usd_mwh: float
+    # Base de potencia del costo FV. NREL publica el costo por kW AC de una
+    # planta con relación DC/AC (ILR) de 1,34, pero el modelo de generación
+    # (P = P_nom·GHI/1000·PR) usa P_nom en kW DC. "dc" convierte el costo
+    # citado a kW DC dividiéndolo por el ILR; "ac" lo aplica tal cual a P_nom
+    # (comportamiento anterior, que encarece la planta en un factor ILR).
+    base_potencia_pv: str = "ac"
+    relacion_dc_ac_pv: float = 1.34
+
+    @property
+    def _factor_base_pv(self) -> float:
+        return self.relacion_dc_ac_pv if self.base_potencia_pv == "dc" else 1.0
+
+    @property
+    def capex_pv_usd_kw_modelo(self) -> float:
+        """CAPEX FV por kW de la potencia que usa el modelo de generación."""
+        return self.capex_pv_usd_kw / self._factor_base_pv
+
+    @property
+    def opex_pv_usd_kw_anio_modelo(self) -> float:
+        """O&M FV anual por kW de la potencia que usa el modelo de generación."""
+        return self.opex_pv_usd_kw_anio / self._factor_base_pv
 
 
 @dataclass(frozen=True)
@@ -215,6 +236,14 @@ class Config:
             )
         if b.duracion_h <= 0:
             raise ValueError("bess.duracion_h debe ser > 0.")
+
+        e = self.economia
+        if e.base_potencia_pv not in {"ac", "dc"}:
+            raise ValueError(
+                f"economia.base_potencia_pv='{e.base_potencia_pv}' no es válida (usa 'ac' o 'dc')."
+            )
+        if e.relacion_dc_ac_pv < 1.0:
+            raise ValueError("economia.relacion_dc_ac_pv debe ser >= 1.")
 
         s = self.barrido
         if not 0 < s.pct_min < s.pct_max:

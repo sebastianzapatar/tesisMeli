@@ -121,7 +121,8 @@ def costear(
     """
     factor = crf(eco.tasa_descuento, eco.vida_proyecto_anios)
 
-    capex_pv = eco.capex_pv_usd_kw * p_pv_mw * 1000.0
+    # p_pv_mw es la potencia del modelo de generación (DC): ver Economia.base_potencia_pv.
+    capex_pv = eco.capex_pv_usd_kw_modelo * p_pv_mw * 1000.0
 
     reemplazo = _factor_reemplazos(
         eco.vida_bess_anios, eco.vida_proyecto_anios, eco.tasa_descuento
@@ -135,7 +136,7 @@ def costear(
     anual_capex = capex_total * factor
 
     anual_opex = (
-        eco.opex_pv_usd_kw_anio * p_pv_mw * 1000.0
+        eco.opex_pv_usd_kw_anio_modelo * p_pv_mw * 1000.0
         + eco.opex_bess_usd_kwh_anio * e_bess_mwh * 1000.0
     )
 

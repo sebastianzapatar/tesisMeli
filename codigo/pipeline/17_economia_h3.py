@@ -94,7 +94,7 @@ def main() -> None:
     t08 = []
     for sis, s, meta, p, e, fv, c in filas:
         serv = c.energia_servida_mwh_anio
-        anual_pv = eco.capex_pv_usd_kw * p * 1e3 * f + eco.opex_pv_usd_kw_anio * p * 1e3
+        anual_pv = eco.capex_pv_usd_kw_modelo * p * 1e3 * f + eco.opex_pv_usd_kw_anio_modelo * p * 1e3
         anual_bess = fr * (eco.capex_bess_energia_usd_kwh * e * 1e3 + eco.capex_bess_potencia_usd_kw * e / dur * 1e3) * f \
             + eco.opex_bess_usd_kwh_anio * e * 1e3
         t08.append({"sistema": sis, "Serie": s, "meta_lpsp": meta, "p_pv_xD": p / D, "e_bess_h": e / D,

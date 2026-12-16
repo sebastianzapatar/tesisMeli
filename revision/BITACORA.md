@@ -14,7 +14,8 @@
   (T08, T10, coeficientes del modelo, κ) coinciden con `13_cifras.json`,
   `19_cifras_hitos.json` y `10_sitios.xlsx`. Los pasos 10–19 no se volvieron a correr porque
   los Excel no están en este computador.
-- **Decisiones que hacen falta:** ver §6, puntos 1 a 3.
+- **Decisiones que hacen falta:** ver §6, puntos 2 y 3. El punto 1 (CAPEX FV) quedó
+  resuelto en el código el 16-dic-2026; falta volver a correr el pipeline.
 
 ## Estado al 18 de noviembre de 2026 (hitos H4 a H6)
 
@@ -381,18 +382,27 @@ zonas, ENSO, exponencial estirada) ya están resueltos en los pasos 15 a 18.
 
 Por orden de importancia:
 
-1. **Base del CAPEX FV (decisión del director y la autora).** `capex_pv_usd_kw` = 1560 es
-   USD por kW **AC** de la planta de referencia de NREL ATB 2024 (100 MWdc = 74,6 MWac,
-   ILR 1,34, **seguimiento a un eje**). El modelo de generación,
-   P = P_nom·GHI/1000·PR, trata P_nom como potencia **DC** sobre plano horizontal y sin
-   recorte del inversor, y `costear` multiplica 1560 por esa P_nom. Así la planta queda
-   ~34 % más cara por MW modelado (1560/1,34 ≈ 1164 USD/kW_DC; O&M 22/1,34 ≈ 16,4
-   USD/kW_DC-año) y, a la vez, sin la ganancia de energía del seguimiento que sí paga el
-   costo de NREL. Opciones: (a) convertir el costo a USD/kW_DC citando el ILR de ATB;
-   (b) modelar la planta con seguimiento y recorte AC; (c) dejarlo y declararlo como supuesto
-   conservador. Con (a) cambian las tablas de T08, T09d y T11 y el sistema de mínimo costo
-   (la planta crece y la batería baja: la conclusión «agrandar la planta es más barato» se
-   refuerza). El ±30 % de T11 ya acota el efecto (−30 % del CAPEX FV baja el costo 14–16 %).
+1. **Volver a correr el pipeline con la base DC del CAPEX FV (resuelto en el código el
+   16-dic-2026, falta correr).** El costo del ATB (1560 USD/kW AC, ILR 1,34, seguimiento a
+   un eje) se aplicaba a la potencia DC del modelo; ahora `economia.base_potencia_pv: "dc"`
+   lo divide por 1,34 (1164 USD/kW_dc; O&M 16,4 USD/kW_dc-año) y `"ac"` conserva lo
+   anterior. Las tablas de `resultados/articulo2/`, el capítulo 4, el artículo 2 y la
+   Entrega 3 tienen todavía los costos en base AC. Hay que correr `./run_todo.sh rapido`
+   con los datos y actualizar las cifras de costos (T08, T09, T11, costo de cada punto de
+   LPSP agrandando la planta). Estimación previa en
+   `codigo/experimentos/recostear_base_capex_pv.py` (mediana de los 51 sitios):
+
+   | Sistema | Meta | Base AC: planta / batería / USD/MWh | Base DC: planta / batería / USD/MWh |
+   |---|---|---|---|
+   | Mínimo costo | 5 % | 7,0D / 18,8 h / 352 | 7,0D / 18,4 h / 306 |
+   | Mínimo costo | 2 % | 8,0D / 20,0 h / 359 | 8,5D / 19,6 h / 308 |
+   | Mínimo costo | 1 % | 9,0D / 20,9 h / 378 | 9,5D / 20,4 h / 321 |
+   | Planta común | 5 % | 7,5D / 17,9 h / 356 | 7,5D / 17,9 h / 307 |
+   | Planta común | 2 % | 7,5D / 23,7 h / 371 | 7,5D / 23,7 h / 324 |
+   | Planta común | 1 % | 7,5D / 31,6 h / 419 | 7,5D / 31,6 h / 372 |
+
+   No cambian B, M, κ, el modelo de ln κ ni el costo de la batería. Queda como supuesto
+   conservador que se paga el seguidor sin modelar su ganancia (GHI horizontal).
 2. **Coherencia del servicio (T01).** El acta de la Entrega 1 fija «batería detrás del medidor;
    la red cubre la ENS», pero el caso base valora la ENS al VoLL (costo de racionamiento),
    le da valor cero al vertimiento y se compara con sistemas aislados (Ta'u, Tokelau). Si la
@@ -412,7 +422,7 @@ Por orden de importancia:
 7. **Previsión perfecta:** el acta de T01 habla de un horizonte de 48 h, pero la cota de
    programación lineal usa ventanas de 60 días (`reglas_articulo2.lp_dias_por_ventana`).
    Es una cota más fuerte; basta con decirlo así en el texto.
-8. **Entrega 3:** dice 93 tests (hoy son 97) y da dos rangos distintos para las baterías de
+8. **Entrega 3:** dice 93 tests (hoy son 99) y da dos rangos distintos para las baterías de
    los proyectos solares reales (72–87 h en la Tabla 2 y 48–120 h en la sección 6).
 9. **Repositorio:** la tesis en LaTeX no se versiona (`tesis_latex/` en `.gitignore`), así
    que los capítulos llegan al director por otra vía. Duplicados por borrar (D4, pedir
@@ -505,6 +515,25 @@ Por orden de importancia:
 - Qué quedó a medias: nada de esta sesión.
 - Siguiente paso concreto: decidir la base del CAPEX FV y el marco del servicio (§6, puntos
   1 y 2) y, si cambia algo, volver a correr `./run_todo.sh rapido` con los datos.
+
+### 2026-12-16 — Sesión 5 (costos FV en base DC y orden del repositorio)
+
+- Qué se hizo:
+  - `economia.base_potencia_pv` ("dc" por defecto, "ac" = anterior) y
+    `economia.relacion_dc_ac_pv` = 1,34 (ILR del ATB 2024). `Economia` expone
+    `capex_pv_usd_kw_modelo` y `opex_pv_usd_kw_anio_modelo`, que usan `costear` y el paso 17.
+    Tests nuevos con el valor analítico. Fuente agregada en `revision/docs/fuentes_costos.md`.
+  - `experimentos/recostear_base_capex_pv.py`: vuelve a costear la frontera guardada del
+    paso 10 en las dos bases. Con "ac" reproduce las cifras de la Entrega 3.
+  - D4: borrados `datos/51 series/*.py` y `codigo/PSH/calculo_psh.py` (copias idénticas de
+    `legacy/`).
+  - Tests: 99 pasan.
+- Qué se decidió y por qué: el director pidió dejar los costos «como deben ser». Se
+  convierte con el ILR que publica la misma fuente; no se inventó ningún costo nuevo.
+- Qué quedó a medias: volver a correr los pasos 10–19 con los datos (no están en el
+  computador del director).
+- Siguiente paso concreto: Melisa corre `./run_todo.sh rapido` y actualiza las cifras de
+  costos del capítulo 4, del artículo 2 y del README.
 
 ### Plantilla para la próxima sesión
 
