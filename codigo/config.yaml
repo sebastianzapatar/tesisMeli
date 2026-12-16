@@ -315,3 +315,54 @@ economia_h3:
   precios_vertimiento_usd_mwh: [0.0, 46.0, 92.0]
   # T11: variación relativa de cada parámetro (±).
   variacion_sensibilidad: 0.30
+
+# ---------------------------------------------------------------------
+# ESCENARIOS DE COMPRA Y VENTA CON LA RED (paso 21)
+# ---------------------------------------------------------------------
+# La red cubre lo que el sistema no sirve (compra) y puede recibir el
+# excedente (venta). Se busca, sitio por sitio, la configuración de menor
+# costo neto por MWh de demanda: solo red, FV + red o FV + BESS + red; libre
+# o con una meta de firmeza (LPSP = fracción de la demanda comprada a la red).
+escenarios_red:
+  # Rejilla que se simula (en múltiplos de D y horas de demanda).
+  # Hasta 20D, como la frontera del paso 10: con metas de firmeza o medición neta
+  # el óptimo puede ser una planta grande. El paso 21 marca los óptimos en el borde.
+  potencias_pv_xD: [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.5, 9.0, 10.0,
+                    12.5, 15.0, 20.0]
+  capacidades_bess_h: [0.0, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0, 20.0, 24.0, 30.0, 36.0, 48.0]
+  # Metas de firmeza; además siempre se evalúa la opción libre.
+  metas_lpsp: [0.05, 0.02, 0.01]
+
+  # Precios de venta del excedente [COP/kWh]:
+  # Bolsa: Superservicios (2026), Boletín tarifario de energía eléctrica,
+  # 1er trimestre 2026, Tabla 21, Precio de Bolsa Nacional Ponderado (XM):
+  # enero 214,03, febrero 125,00 y marzo 223,03 -> promedio 187,35 COP/kWh
+  # (54,4 USD/MWh). Es un promedio de todas las horas; el precio en las horas
+  # de sol suele ser menor, así que es una cota optimista para la venta.
+  precio_bolsa_cop_kwh: 187.35
+  # Subasta de largo plazo 2026, producto híbrido: 315,87 COP/kWh
+  # (Energía Estratégica, 2026; ver codigo/visor/proyectos_reales.json).
+  precio_subasta_cop_kwh: 315.87
+
+  # Mercados: compra y venta = "tarifa" | "voll" | "bolsa" | "subasta" | número en COP/kWh.
+  mercados:
+    - {nombre: "Aislado (VoLL, sin venta)", compra: "voll", venta: 0}
+    - {nombre: "Red, sin venta", compra: "tarifa", venta: 0}
+    - {nombre: "Red, venta a bolsa", compra: "tarifa", venta: "bolsa"}
+    - {nombre: "Red, venta a precio de subasta", compra: "tarifa", venta: "subasta"}
+    - {nombre: "Red, medición neta (venta = tarifa)", compra: "tarifa", venta: "tarifa"}
+  # Mercado sobre el que se hace la sensibilidad: el excedente de un
+  # autogenerador se liquida en bolsa.
+  mercado_base: "Red, venta a bolsa"
+
+  # Sensibilidad: un parámetro a la vez (compra, venta, CAPEX FV, CAPEX
+  # batería con su O&M, tasa de descuento), multiplicado por cada factor.
+  factores_sensibilidad: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
+  # Mapa de decisión [COP/kWh]. Compra: de los mercados sin ADD (247) al CU
+  # regulado N4 de ENELAR en nov-2026 (921); 414 = caso base. Venta: de 0 a
+  # la tarifa (medición neta).
+  mapa_precios_compra_cop_kwh: [250.0, 300.0, 350.0, 414.0, 450.0, 550.0, 700.0, 921.0]
+  mapa_precios_venta_cop_kwh: [0.0, 100.0, 187.35, 250.0, 315.87, 414.0]
+  # ¿Desde qué CAPEX de la batería (fracción del actual) entra al óptimo? El O&M de
+  # la batería escala con el factor (en NREL/TP-6A40-93281 es el 4 % del CAPEX).
+  factores_capex_bess: [1.0, 0.8, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]

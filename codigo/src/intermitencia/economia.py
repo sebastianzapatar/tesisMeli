@@ -37,6 +37,7 @@ __all__ = [
     "costear",
     "costo_marginal_ens_evitada",
     "costo_anual_bess_por_mwh",
+    "costo_anual_fv_por_mw",
     "costo_por_punto_lpsp",
     "lpsp_optima_por_voll",
 ]
@@ -251,6 +252,17 @@ def costo_anual_bess_por_mwh(eco: Economia, duracion_h: float) -> float:
                      + eco.capex_bess_potencia_usd_kw * 1000.0 / duracion_h) * factor
         + eco.opex_bess_usd_kwh_anio * 1000.0
     )
+
+
+def costo_anual_fv_por_mw(eco: Economia) -> float:
+    """Costo anualizado [USD/año] de 1 MW de planta FV (potencia del modelo).
+
+    CAPEX anualizado con el CRF más el O&M fijo, en la base de potencia de
+    ``eco`` (kW DC con ``base_potencia_pv = "dc"``). Es el mismo costo FV de
+    ``costear``.
+    """
+    factor = crf(eco.tasa_descuento, eco.vida_proyecto_anios)
+    return float((eco.capex_pv_usd_kw_modelo * factor + eco.opex_pv_usd_kw_anio_modelo) * 1000.0)
 
 
 def costo_por_punto_lpsp(kappa_mwh, lpsp, eco: Economia, duracion_h: float,

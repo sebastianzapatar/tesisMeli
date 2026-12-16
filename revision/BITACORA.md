@@ -403,7 +403,8 @@ Por orden de importancia:
 
    No cambian B, M, κ, el modelo de ln κ ni el costo de la batería. Queda como supuesto
    conservador que se paga el seguidor sin modelar su ganancia (GHI horizontal).
-2. **Coherencia del servicio (decidido el 16-dic-2026, falta correr).** El director decidió
+2. **Coherencia del servicio (decidido el 16-dic-2026, falta correr; escenarios de compra
+   y venta en el paso 21, ver sesión 6).** El director decidió
    que la energía no servida la cubre la red y se valora a la tarifa completa de la energía
    (G+T+D+C+PR+R). `economia.valor_ens: "red"` con 414 COP/kWh = 120,2 USD/MWh (usuario no
    regulado industrial NT4, promedio de las ADD; Superservicios, boletín del 1T 2026, Tablas
@@ -437,7 +438,7 @@ Por orden de importancia:
 7. **Previsión perfecta:** el acta de T01 habla de un horizonte de 48 h, pero la cota de
    programación lineal usa ventanas de 60 días (`reglas_articulo2.lp_dias_por_ventana`).
    Es una cota más fuerte; basta con decirlo así en el texto.
-8. **Entrega 3:** dice 93 tests (hoy son 101) y da dos rangos distintos para las baterías de
+8. **Entrega 3:** dice 93 tests (hoy son 109) y da dos rangos distintos para las baterías de
    los proyectos solares reales (72–87 h en la Tabla 2 y 48–120 h en la sección 6).
 9. **Repositorio:** la tesis en LaTeX no se versiona (`tesis_latex/` en `.gitignore`), así
    que los capítulos llegan al director por otra vía. Duplicados por borrar (D4, pedir
@@ -554,6 +555,40 @@ Por orden de importancia:
   `precio_red_cop_kwh` = 414 y `trm_cop_usd` = 3443,59; `costear`, el costo marginal de la
   ENS evitada, `lpsp_optima_por_voll`, la sensibilidad de T11 y las figuras 4.7, 4.9 y 5.1
   usan el valor vigente. Tests: 101 pasan.
+
+### 2026-12-16 — Sesión 6 (escenarios de compra y venta con la red)
+
+- Qué se hizo:
+  - Módulo `intermitencia/escenarios_red.py`: simula una rejilla de planta (0 a 20D) ×
+    batería (0 a 48 h) más la batería mínima de cada meta, y la vuelve a costear sin
+    simular para cada mercado (precio de compra, precio de venta). Mejor opción por sitio,
+    libre o con meta de firmeza; clasificación solo red / FV + red / FV + BESS + red.
+    `economia.costo_anual_fv_por_mw` nuevo.
+  - Paso 21 (`21_escenarios_red.py`, en `run_todo.sh`): cinco mercados (aislado con VoLL,
+    red sin venta, venta a bolsa, a precio de subasta, medición neta), sensibilidad de un
+    parámetro a la vez de 0,5 a 1,5 veces (compra, venta, CAPEX FV, CAPEX + O&M de la
+    batería, tasa), mapa de decisión compra × venta y CAPEX con el que entra la batería.
+    Guarda la rejilla para no volver a simular. Figura 4.11.
+  - Precios con fuente en `config.yaml` (`escenarios_red`): bolsa 187,35 COP/kWh
+    (Superservicios, Tabla 21) y subasta 315,87 COP/kWh.
+  - Experimento sintético (`experimentos/escenarios_red_sintetico.py`, 12 sitios).
+  - Tests: 109 pasan (8 nuevos en `test_escenarios_red.py`, con casos analíticos).
+- Resultados (SINTÉTICOS, no son las 51 series), tarifa de 414 COP/kWh:
+  - Óptimo libre: FV sin batería de 1,5–2D en 8 de 12 sitios; solo red en los 4 de PSH
+    baja; ahorro mediano frente a solo red de 2 %.
+  - El precio de venta casi no mueve el óptimo libre (la planta es pequeña y vierte poco);
+    con medición neta conviene la planta más grande simulada (ahorro 28 %).
+  - La batería solo entra al óptimo libre con su CAPEX y O&M al 10 % (3 de 12 sitios).
+  - Con metas de firmeza el costo es 1,7 (medición neta) a 3,1 veces la tarifa; vender el excedente lo baja
+    (meta de 5 %: 315 sin venta, 281 a bolsa, 249 USD/MWh a precio de subasta).
+  - Mapa de decisión: por debajo de ~350 COP/kWh de compra lo mejor es solo red (salvo
+    medición neta); el ahorro crece con la tarifa (17–22 % con el CU regulado de 921).
+- Qué se decidió y por qué: el mercado base de la sensibilidad es «venta a bolsa», porque
+  así se liquida el excedente de un autogenerador. El O&M de la batería escala con su
+  CAPEX en la sensibilidad (en la fuente es el 4 % del CAPEX).
+- Qué quedó a medias: correr el paso 21 con los datos reales.
+- Siguiente paso concreto: `./run_todo.sh rapido` con los datos; revisar si algún óptimo
+  queda en el borde de la rejilla (`n_en_borde`) y escribir la sección en el capítulo 4.
 
 ### Plantilla para la próxima sesión
 

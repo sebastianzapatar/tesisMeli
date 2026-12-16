@@ -29,6 +29,7 @@ paso 15_zonas_aplicacion         # cinco zonas no usadas para ajustar
 paso 16_robustez_kt_p10          # eventos sobre kt y P10 diario (hito H2)
 paso 17_economia_h3              # costos separados, potencia, vida, sensibilidad (hito H3)
 paso 18_enso_h4                  # ENSO, zonas fuera de rango, operación por escenario (hito H4)
+paso 21_escenarios_red           # comprar y vender a la red: mejor configuración y sensibilidad
 paso 13_cifras_articulo2         # todas las cifras del texto
 paso 19_cifras_hitos             # cifras de los hitos H2, H3 y H4
 paso 20_visor_subestaciones      # visor interactivo de las 51 subestaciones (resultados/visor/)

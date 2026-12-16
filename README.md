@@ -21,7 +21,7 @@ Todos los comandos se corren desde la carpeta `codigo/`.
 cd codigo
 python3.12 -m venv .venv
 ./.venv/bin/python -m pip install -e ".[dev,rapido,notebook]"
-./.venv/bin/python -m pytest tests/ -q      # 101 tests
+./.venv/bin/python -m pytest tests/ -q      # 109 tests
 ```
 
 Python 3.11–3.12. `numba` es opcional: sin él todo funciona, pero la
@@ -47,6 +47,7 @@ python pipeline/15_zonas_aplicacion.py       # cinco zonas no usadas para ajusta
 python pipeline/16_robustez_kt_p10.py        # eventos sobre kt y P10 diario (hito H2)
 python pipeline/17_economia_h3.py            # costos separados, potencia, vida, sensibilidad (hito H3)
 python pipeline/18_enso_h4.py                # ENSO, zonas fuera de rango, operación por escenario (hito H4)
+python pipeline/21_escenarios_red.py         # comprar y vender a la red: mejor configuración y sensibilidad
 python pipeline/13_cifras_articulo2.py       # todas las cifras del texto
 python pipeline/19_cifras_hitos.py           # cifras de los hitos H2, H3 y H4
 python pipeline/20_visor_subestaciones.py    # visor interactivo de las 51 subestaciones
@@ -74,6 +75,7 @@ archivo y se vuelve a correr.
 | `16_robustez_kt_p10` | B y M con eventos sobre kt; P10 diario como competidor | `16_robustez_kt_p10.xlsx` |
 | `17_economia_h3` | Costos separados, duración E/P, vida útil, degradación, valor del vertimiento, ley estirada, sensibilidad ±30 % | `17_economia_h3.xlsx` |
 | `18_enso_h4` | Intermitencia y LPSP por fase ENSO (Kruskal-Wallis, ε²), zonas frente al rango de entrenamiento, reglas y cota por fase y tercil de B | `18_enso_h4.xlsx` |
+| `21_escenarios_red` | Con el sistema conectado, ¿conviene solo red, FV + red o FV + BESS + red? Cinco mercados (aislado, sin venta, venta a bolsa, a precio de subasta, medición neta), libre y con metas de firmeza; sensibilidad de 0,5 a 1,5 veces en compra, venta, CAPEX FV, CAPEX batería y tasa; mapa de decisión compra × venta; CAPEX con el que entra la batería | `21_escenarios_red.xlsx`, `21_rejilla.csv.gz` |
 | `19_cifras_hitos` | Cifras de los pasos 16 a 18 que cita el texto | `19_cifras_hitos.json` |
 | `20_visor_subestaciones` | Mapa interactivo de las 51 subestaciones con sus resultados (coordenadas aproximadas, solo para dibujar) | `resultados/visor/` |
 
@@ -158,7 +160,23 @@ ellos. Los Excel están excluidos de Git: consulta [`datos/DATOS.md`](datos/DATO
 para saber cuáles son realmente necesarios y cómo compartirlos sin inflar el
 repositorio.
 
-## Fuentes de los costos
+## Escenarios de compra y venta con la red (paso 21)
+
+La red cubre lo que el sistema no sirve (se compra a la tarifa) y puede recibir el
+excedente (se vende). Para cada sitio se busca la configuración de menor costo neto por
+MWh de demanda; «solo red» cuesta exactamente la tarifa, así que todo se compara con ella.
+Precios de venta: bolsa (187 COP/kWh, promedio del 1er trimestre de 2026), subasta 2026
+(316 COP/kWh) y medición neta (la tarifa). Todo se configura en `escenarios_red` de
+`codigo/config.yaml`; la figura es la 4.11.
+
+Mientras no se corra con los datos, hay una demostración con 12 sitios **sintéticos**
+(`codigo/experimentos/escenarios_red_sintetico.py`, salida en
+`codigo/resultados/experimentos/`). En ellos, con la tarifa de 414 COP/kWh: lo mejor es FV
+sin batería (1,5–2D) en 8 de 12 sitios y solo red en los 4 de menos sol, con un ahorro de
+apenas 2 %; el precio de venta casi no cambia el óptimo libre (salvo la medición neta); la
+batería solo entra si su CAPEX y su O&M bajan al 10 % del actual; y las metas de firmeza
+cuestan de 1,7 (medición neta) a 3,1 veces la tarifa, aunque vender el excedente las abarata mucho.
+
 
 > **Cambio del 16 de diciembre de 2026.** El CAPEX y el O&M de la planta FV del ATB están
 > en kW AC (planta de referencia con ILR 1,34), pero el modelo de generación usa la potencia

@@ -22,7 +22,7 @@ y `datos/`.
 cd codigo
 python3.12 -m venv .venv                      # ya existe si alguien lo creó
 ./.venv/bin/python -m pip install -e ".[dev,rapido,notebook]"
-./.venv/bin/python -m pytest tests/ -q        # 101 tests, deben pasar siempre
+./.venv/bin/python -m pytest tests/ -q        # 109 tests, deben pasar siempre
 ./run_todo.sh                                 # pipeline completo (requiere datos)
 ./.venv/bin/python experimentos/sintetico_resolucion_BM.py   # no requiere datos
 ```

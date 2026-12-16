@@ -68,6 +68,7 @@ Todas leen las tablas de `codigo/resultados/articulo2/` (pasos 10 a 18 del pipel
 | 4.8 | Reglas_resultados | [`fig_4_8_reglas_operacion.py`](capitulo_4/fig_4_8_reglas_operacion.py) | `12_reglas`, `12_cota_lp`, `10_sitios` |
 | 4.9 | fig_economia_h3 | [`fig_4_9_economia_h3.py`](capitulo_4/fig_4_9_economia_h3.py) | `17_economia_h3` |
 | 4.10 | fig_enso | [`fig_4_10_enso.py`](capitulo_4/fig_4_10_enso.py) | `18_enso_h4` |
+| 4.11 | fig_escenarios_red | [`fig_4_11_escenarios_red.py`](capitulo_4/fig_4_11_escenarios_red.py) | `21_escenarios_red` (con una ruta como argumento dibuja la versión sintética) |
 
 ## Capítulo 5. Discusión
 
