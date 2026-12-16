@@ -2,6 +2,20 @@
 
 > Documento de traspaso. **Actualizar al final de cada sesión.**
 
+## Estado al 15 de diciembre de 2026 (revisión del director antes del hito H3)
+
+- **Al día frente al plan.** T08–T12 (hito H3, 18 dic) están hechas y van más adelantadas
+  que el plan: T13–T15 (hito H4, 29 ene) ya están calculadas y en el capítulo 4. Lo que
+  falta de H3 es de T16: referencias de los capítulos 2 y 3 contra su DOI, comentarios de la
+  coorientación y los PDF de las figuras de los capítulos 3 y 4 en el repositorio. Lo que
+  está atrasado es de T02 (licencia y depósito de los datos).
+- **Verificado sin los datos crudos:** 97 tests pasan; todas las figuras que leen las tablas
+  de `resultados/articulo2/` se regeneran sin error; las cifras de la Entrega 3 revisadas
+  (T08, T10, coeficientes del modelo, κ) coinciden con `13_cifras.json`,
+  `19_cifras_hitos.json` y `10_sitios.xlsx`. Los pasos 10–19 no se volvieron a correr porque
+  los Excel no están en este computador.
+- **Decisiones que hacen falta:** ver §6, puntos 1 a 3.
+
 ## Estado al 18 de noviembre de 2026 (hitos H4 a H6)
 
 - **Pipeline:** pasos 10 a 19; `run_todo.sh` corre los 96 tests, los pasos y las figuras.
@@ -23,8 +37,9 @@
   E/P = 4 h, eficiencia ida y vuelta 0,85, planta común de 7,5D (150 MW), demanda plana de
   20 MW, metas de LPSP de 5, 2 y 1 %. Costos con fuente en `codigo/config.yaml`.
 - **Pipeline vigente:** pasos 10 a 17 en `codigo/pipeline/`; `codigo/run_todo.sh` los corre en
-  orden junto con los tests (93) y las figuras. Los pasos 01–07 de la versión de agosto ya no
-  existen; las secciones de abajo los mencionan solo como historia.
+  orden junto con los tests (93) y las figuras. Los pasos 01–09 de la versión de agosto siguen
+  en `codigo/pipeline/`, pero `run_todo.sh` no los corre; las secciones de abajo los mencionan
+  solo como historia.
 - **Hito H2 (métrica):** B diaria aporta sobre la PSH (R² LOO de 0,793 a 0,888; cumple los
   criterios fijados de antemano); M aporta poco una vez se conoce B, pero se conserva: el modelo
   adoptado es PSH + B + M (decisión de la autora, 18 nov 2026). Pruebas de robustez con
@@ -361,32 +376,50 @@ pasan las seis verificaciones.
 
 ## 6. Pendientes
 
+Actualizado el 15 de diciembre de 2026. Los pendientes de agosto (costos citados, cinco
+zonas, ENSO, exponencial estirada) ya están resueltos en los pasos 15 a 18.
+
 Por orden de importancia:
 
-1. **Reemplazar los costos marcados `# REVISAR` en `config.yaml`** por
-   valores citados (NREL ATB 2024 para CAPEX/OPEX; resolución CREG
-   vigente para el VoLL / costo incremental de racionamiento).
-   Mientras tanto, **ninguna cifra de LCOE u óptimo es publicable**: los
-   tamaños óptimos dependen directamente del VoLL y del CAPEX.
-2. **Decidir con el director de tesis qué hacer con el hallazgo 3.1.**
-   O se acepta sobredimensionar la planta (~1.5×), o se baja la demanda
-   objetivo, o se admite explícitamente que el sistema es de aporte
-   parcial y no de suministro firme. Es una decisión de alcance, no
-   técnica, y condiciona todo lo demás.
-3. **Aplicar el modelo a las 5 zonas** (`5 series/`). El paquete ya lo
-   soporta; falta el script `07_aplicacion_5_zonas.py` que lea
-   `5 series/5 series GHI juntas.xlsx` y aplique el sustituto ajustado.
-4. **Clasificar los años por fase ENSO (ONI)** y reportar confiabilidad
-   por fase. `confiabilidad.evaluar_por_periodo` ya devuelve el detalle
-   año por año; solo falta unir con la serie ONI del capítulo climático.
-   Es la conexión natural con la tesis madre y probablemente el
-   resultado más vendible.
-5. Probar la exponencial estirada `exp(−(E/κ)^β)` si se necesita más
-   precisión que el R² ≈ 0.92 actual.
-6. Recalcular la PSH con `calculo_psh.py` corregido y verificar contra
-   `PSH_resultados.xlsx` (el paso 01 ya reporta la discrepancia máxima).
-7. Revisar por qué `promedio_BM_por_serie.xlsx` tiene 53 filas para 51
-   series (probablemente mezcla subestaciones con zonas).
+1. **Base del CAPEX FV (decisión del director y la autora).** `capex_pv_usd_kw` = 1560 es
+   USD por kW **AC** de la planta de referencia de NREL ATB 2024 (100 MWdc = 74,6 MWac,
+   ILR 1,34, **seguimiento a un eje**). El modelo de generación,
+   P = P_nom·GHI/1000·PR, trata P_nom como potencia **DC** sobre plano horizontal y sin
+   recorte del inversor, y `costear` multiplica 1560 por esa P_nom. Así la planta queda
+   ~34 % más cara por MW modelado (1560/1,34 ≈ 1164 USD/kW_DC; O&M 22/1,34 ≈ 16,4
+   USD/kW_DC-año) y, a la vez, sin la ganancia de energía del seguimiento que sí paga el
+   costo de NREL. Opciones: (a) convertir el costo a USD/kW_DC citando el ILR de ATB;
+   (b) modelar la planta con seguimiento y recorte AC; (c) dejarlo y declararlo como supuesto
+   conservador. Con (a) cambian las tablas de T08, T09d y T11 y el sistema de mínimo costo
+   (la planta crece y la batería baja: la conclusión «agrandar la planta es más barato» se
+   refuerza). El ±30 % de T11 ya acota el efecto (−30 % del CAPEX FV baja el costo 14–16 %).
+2. **Coherencia del servicio (T01).** El acta de la Entrega 1 fija «batería detrás del medidor;
+   la red cubre la ENS», pero el caso base valora la ENS al VoLL (costo de racionamiento),
+   le da valor cero al vertimiento y se compara con sistemas aislados (Ta'u, Tokelau). Si la
+   red cubre la ENS, su costo es el de la energía comprada a la red, no el racionamiento.
+   Hay que escoger un marco y escribirlo igual en los capítulos 3–5 y en el artículo 2.
+3. **VoLL:** confirmar en la página de la UPME a qué escalón del costo de racionamiento
+   corresponde el valor de 1881,33 COP/kWh (`config.yaml`, marcado PENDIENTE).
+4. **Validación espacial con coordenadas.** Ya existe `datos/coordenadas_subestaciones.csv`
+   (aproximadas al municipio). T07 pedía bloques geográficos; hoy los bloques son por
+   correlación de anomalías. Conviene agregar la CV por k-means de coordenadas como
+   robustez, o explicar en la tesis por qué no se usan.
+5. **T02 (atrasada):** licencia de las series, versión exacta de la NSRDB (PSM v3 o v4) y
+   fecha de descarga en `DATOS.md`; decidir con ISA si las 51 series se publican; depósito
+   en Zenodo u OSF.
+6. **T16:** referencias de los capítulos 2 y 3 contra su DOI; comentarios de la
+   coorientación; PDF de las figuras de los capítulos 3 y 4 en `figuras/`.
+7. **Previsión perfecta:** el acta de T01 habla de un horizonte de 48 h, pero la cota de
+   programación lineal usa ventanas de 60 días (`reglas_articulo2.lp_dias_por_ventana`).
+   Es una cota más fuerte; basta con decirlo así en el texto.
+8. **Entrega 3:** dice 93 tests (hoy son 97) y da dos rangos distintos para las baterías de
+   los proyectos solares reales (72–87 h en la Tabla 2 y 48–120 h en la sección 6).
+9. **Repositorio:** la tesis en LaTeX no se versiona (`tesis_latex/` en `.gitignore`), así
+   que los capítulos llegan al director por otra vía. Duplicados por borrar (D4, pedir
+   confirmación): `datos/51 series/*.py` y `codigo/PSH/calculo_psh.py`, idénticos a
+   `codigo/legacy/`. Falta el CI mínimo (D5).
+10. **Hito H5–H6:** etiqueta v1.0.0 y DOI de Zenodo, envío del artículo 2, guía de formato
+    de la EIA.
 
 ---
 
@@ -453,6 +486,25 @@ Por orden de importancia:
   - Los eventos sobre kt (A2) no se implementaron; kt se usa como indicador competidor. Por eso se ajustó el texto de §3.2.
 - Qué quedó a medias: la Discusión y las Conclusiones del artículo; A2.
 - Siguiente paso concreto: revisar la Sección 4 con el director y escribir la Discusión.
+
+### 2026-12-15 — Sesión 4 (revisión del director)
+
+- Qué se hizo:
+  - Revisión del estado frente al plan de trabajo y de la Entrega 3 contra las salidas del
+    pipeline (sin los Excel crudos: no se volvieron a correr los pasos 10–19).
+  - Paso 17: las duraciones E/P, la capacidad al final de la vida, los precios del
+    vertimiento y la variación de la sensibilidad pasan a `config.yaml` (sección
+    `economia_h3`), con los mismos valores. El punto de mitad de vida de la regla de Simpson
+    sale ahora de la capacidad de fin de vida (antes estaba fijo en 0,9). Test nuevo.
+  - README (97 tests, paso 20, nota sobre los pasos 01–09), `figuras/README.md` (nombres
+    F5–F12 del capítulo 2, figuras del capítulo 3 que pasaron a texto, 4.9, 4.10 y
+    capítulo 5) y §6 de esta bitácora.
+  - Tests: 97 pasan.
+- Qué se decidió y por qué: nada de método ni de costos; los puntos 1 a 3 de §6 quedan para
+  el director y la autora.
+- Qué quedó a medias: nada de esta sesión.
+- Siguiente paso concreto: decidir la base del CAPEX FV y el marco del servicio (§6, puntos
+  1 y 2) y, si cambia algo, volver a correr `./run_todo.sh rapido` con los datos.
 
 ### Plantilla para la próxima sesión
 

@@ -21,7 +21,7 @@ Todos los comandos se corren desde la carpeta `codigo/`.
 cd codigo
 python3.12 -m venv .venv
 ./.venv/bin/python -m pip install -e ".[dev,rapido,notebook]"
-./.venv/bin/python -m pytest tests/ -q      # 93 tests
+./.venv/bin/python -m pytest tests/ -q      # 97 tests
 ```
 
 Python 3.11–3.12. `numba` es opcional: sin él todo funciona, pero la
@@ -49,8 +49,13 @@ python pipeline/17_economia_h3.py            # costos separados, potencia, vida,
 python pipeline/18_enso_h4.py                # ENSO, zonas fuera de rango, operación por escenario (hito H4)
 python pipeline/13_cifras_articulo2.py       # todas las cifras del texto
 python pipeline/19_cifras_hitos.py           # cifras de los hitos H2, H3 y H4
+python pipeline/20_visor_subestaciones.py    # visor interactivo de las 51 subestaciones
 python ../figuras/generar_todas.py           # todas las figuras de la tesis
 ```
+
+Los pasos 01 a 09 de `codigo/pipeline/` son de la versión de agosto de 2026: se
+conservan para comparar, pero `run_todo.sh` no los corre y no producen resultados de
+la tesis.
 
 Todos los parámetros están en [`codigo/config.yaml`](codigo/config.yaml). **No hay
 números mágicos en el código**: para cambiar un supuesto se edita ese
@@ -70,6 +75,7 @@ archivo y se vuelve a correr.
 | `17_economia_h3` | Costos separados, duración E/P, vida útil, degradación, valor del vertimiento, ley estirada, sensibilidad ±30 % | `17_economia_h3.xlsx` |
 | `18_enso_h4` | Intermitencia y LPSP por fase ENSO (Kruskal-Wallis, ε²), zonas frente al rango de entrenamiento, reglas y cota por fase y tercil de B | `18_enso_h4.xlsx` |
 | `19_cifras_hitos` | Cifras de los pasos 16 a 18 que cita el texto | `19_cifras_hitos.json` |
+| `20_visor_subestaciones` | Mapa interactivo de las 51 subestaciones con sus resultados (coordenadas aproximadas, solo para dibujar) | `resultados/visor/` |
 
 ## Figuras de la tesis
 
@@ -131,6 +137,7 @@ codigo/
   src/intermitencia/         el paquete
   pipeline/                  scripts numerados
   tests/                     pytest
+  visor/                     plantilla y datos del visor de subestaciones (paso 20)
   experimentos/              experimentos que no requieren datos
   legacy/                    los 7 scripts originales, sin modificar
   resultados/                salidas; resultados/articulo2/ tiene las tablas del capítulo 4
